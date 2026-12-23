@@ -34,7 +34,7 @@ describe('physical exchange RNG order', () => {
     const rolls = [0.5, 0.1, 0.0, 0.99]; // no 3% double; proc; duration 2; miss
     let i = 0;
     const defender = makeUnit();
-    const result = resolvePhysicalExchange(makeUnit({ weaponEffect: 2, weaponParameter: 100 }), defender,
+    const result = resolvePhysicalExchange(makeUnit({ weaponEffect: 2, weaponParameter: 100, hit: 50 }), defender,
       { attackPercent: 100, defensePercent: 100 }, () => rolls[i++] ?? 0.99);
     expect(result.strikes[0].hit).toBe(false);
     expect(result.strikes[0].statusProc).toBe(true);
