@@ -51,16 +51,25 @@ export function resolvePhysicalExchange(
   const attackerAp = Math.floor(attacker.ap * terrain.attackPercent / 100);
   const defenderDp = Math.floor(defender.dp * terrain.defensePercent / 100);
 
-  let extraStrike = effect === 3;
-  if (!extraStrike && rollPercent(random) < 3) extraStrike = true;
+  // The original first rolls the 3% double-strike chance on every exchange,
+  // even when weapon effect 3 can grant a separate extra strike.
+  let strikeBudget = 1 + (rollPercent(random) < 3 ? 1 : 0);
+  let weaponExtraUsed = false;
 
-  for (let strike = 0; strike < (extraStrike ? 2 : 1); strike++) {
+  while (strikeBudget > 0) {
+    strikeBudget--;
     let statusProc = false;
     let statusDuration = 0;
-    let critBonus = effect === 4 ? parameter : 0;
+    const critBonus = effect === 4 ? parameter : 0;
+
+    // Weapon effect checks happen before hit; status can proc on a miss.
     if (effect === 2 && rollPercent(random) < parameter) {
       statusProc = true;
       statusDuration = Math.floor(random() * 4) + 2;
+    }
+    if (effect === 3 && !weaponExtraUsed) {
+      weaponExtraUsed = true;
+      strikeBudget++;
     }
 
     const hit = rollPercent(random) < attacker.hit - defender.evasion;
