@@ -17,11 +17,11 @@ const cols=12, rows=8, size=60;
 const terrain: TerrainKind[][] = Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x):TerrainKind => (x===5 && y>1 && y<7) ? 'water' : ((x*7+y*3)%13===0 ? 'forest':'plain')));
 const units: Unit[] = [
  {name:'Sol · Vanguard',team:'ally',x:1,y:2,hp:28,maxHp:28,ap:9,dp:5,hit:82,evasion:8,critClass:0,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
- {name:'Ares · Ranger',team:'ally',x:1,y:4,hp:22,maxHp:22,ap:7,dp:3,hit:88,evasion:12,critClass:1,weaponEffect:3,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
- {name:'Yuni · Adept',team:'ally',x:2,y:3,hp:18,maxHp:18,ap:8,dp:2,hit:84,evasion:6,critClass:2,weaponEffect:4,weaponParameter:8,weaponReach:1},
- {name:'Ash Raider',team:'enemy',x:9,y:2,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:0,weaponReach:1},
- {name:'Ash Raider',team:'enemy',x:10,y:4,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:2,weaponParameter:20,weaponReach:1},
- {name:'Cinder Mage',team:'enemy',x:8,y:6,hp:14,maxHp:14,ap:8,dp:1,hit:80,evasion:4,critClass:7,weaponEffect:0,weaponReach:1}
+ {name:'Ares · Ranger',team:'ally',x:1,y:4,hp:22,maxHp:22,ap:7,dp:3,hit:88,evasion:12,critClass:1,weaponEffect:3,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
+ {name:'Yuni · Adept',team:'ally',x:2,y:3,hp:18,maxHp:18,ap:8,dp:2,hit:84,evasion:6,critClass:2,weaponEffect:4,weaponParameter:8,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
+ {name:'Ash Raider',team:'enemy',x:9,y:2,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
+ {name:'Ash Raider',team:'enemy',x:10,y:4,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:2,weaponParameter:20,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
+ {name:'Cinder Mage',team:'enemy',x:8,y:6,hp:14,maxHp:14,ap:8,dp:1,hit:80,evasion:4,critClass:7,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]}
 ];
 let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;
 const distance=(a:Unit,b:Unit)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
