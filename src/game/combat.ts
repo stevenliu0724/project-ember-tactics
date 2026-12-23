@@ -24,6 +24,7 @@ export interface StrikeResult {
   critical: boolean;
   damage: number;
   statusProc: boolean;
+  statusDuration: number;
 }
 
 export interface ExchangeResult {
@@ -55,12 +56,16 @@ export function resolvePhysicalExchange(
 
   for (let strike = 0; strike < (extraStrike ? 2 : 1); strike++) {
     let statusProc = false;
+    let statusDuration = 0;
     let critBonus = effect === 4 ? parameter : 0;
-    if (effect === 2) statusProc = rollPercent(random) < parameter;
+    if (effect === 2 && rollPercent(random) < parameter) {
+      statusProc = true;
+      statusDuration = Math.floor(random() * 4) + 2;
+    }
 
     const hit = rollPercent(random) < attacker.hit - defender.evasion;
     if (!hit) {
-      strikes.push({ hit: false, critical: false, damage: 0, statusProc: false });
+      strikes.push({ hit: false, critical: false, damage: 0, statusProc, statusDuration });
       continue;
     }
 
@@ -71,7 +76,7 @@ export function resolvePhysicalExchange(
     const randomSpan = Math.floor(base / 9);
     const damage = base + (randomSpan > 0 ? Math.floor(random() * randomSpan) : 0);
     defender.hp = Math.max(0, defender.hp - damage);
-    strikes.push({ hit: true, critical, damage, statusProc });
+    strikes.push({ hit: true, critical, damage, statusProc, statusDuration });
     if (defender.hp <= 0) break;
   }
 
@@ -85,13 +90,13 @@ export function canCounterattack(
   defenderTransientStatus: boolean,
   weaponReach: number
 ): boolean {
-  return defender.hp > 0 && attacker.hp > 0 && distance <= weaponReach &&
+  return defender.hp > 0 && attacker.hp > 0 && distance === 1 && weaponReach === 1 &&
     !defenderTransientStatus;
 }
 
 export function formatStrike(attackerName: string, defenderName: string, result: StrikeResult): string {
   if (!result.hit) return `${attackerName} misses ${defenderName}.`;
   const critical = result.critical ? ' Critical hit!' : '';
-  const status = result.statusProc ? ' Weapon effect activates.' : '';
+  const status = result.statusProc ? ` Weapon effect activates (${result.statusDuration} turns).` : '';
   return `${attackerName} hits ${defenderName} for ${result.damage} damage.${critical}${status}`;
 }
