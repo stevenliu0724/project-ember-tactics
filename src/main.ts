@@ -95,6 +95,8 @@ function endTurn(){
  }
  if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
  for(const u of units)if(u.team==='ally'){u.moved=false;u.acted=false;}advanceNativePhase(2);
+ if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
+ if(units.every(u=>u.team!=='enemy'||u.hp<=0)){gameOver=true;say('Victory! The Ashen Ford is secured.');}
  enemyPhase=false;document.querySelector('#turn')!.textContent='PLAYER PHASE';selected=null;updatePanel();draw();
 }
 document.querySelector('#end')!.addEventListener('click',endTurn);
