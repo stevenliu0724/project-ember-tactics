@@ -1,7 +1,8 @@
 import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
+import { advanceWeaponStatus, applyWeaponStatus, describeWeaponStatus, type ActiveWeaponStatus } from './game/status';
 
-type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean };
+type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; weaponStatus?: ActiveWeaponStatus };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="end">End turn</button></div></header>
@@ -44,12 +45,15 @@ function draw(){
 function updatePanel(){
  if(!selected){unitEl.innerHTML='<p>Select a unit on the battlefield.</p>';return;}
  const terrainName=terrainAt(selected);
- unitEl.innerHTML=`<h2>${selected.name}</h2><p>HP: ${selected.hp}/${selected.maxHp}</p><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><button id="attack" ${selected.acted?'disabled':''}>Attack adjacent enemy</button>`;
+ unitEl.innerHTML=`<h2>${selected.name}</h2><p>HP: ${selected.hp}/${selected.maxHp}</p><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${describeWeaponStatus(selected.weaponStatus)}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><button id="attack" ${selected.acted?'disabled':''}>Attack adjacent enemy</button>`;
  unitEl.querySelector('#attack')?.addEventListener('click',attack);
 }
 function performStrike(attacker:Unit,defender:Unit){
  const result=resolvePhysicalExchange(attacker,defender,terrainDefense(terrainAt(defender)));
- for(const strike of result.strikes)say(formatStrike(attacker.name,defender.name,strike));
+ for(const strike of result.strikes){
+  say(formatStrike(attacker.name,defender.name,strike));
+  if(strike.statusProc){defender.weaponStatus=applyWeaponStatus(defender.weaponStatus,strike.statusDuration);say(`${defender.name} is afflicted by a weapon status for ${strike.statusDuration} activations.`);}
+ }
  if(result.defeated)say(`${defender.name} is defeated.`);
 }
 function attack(){
@@ -77,13 +81,14 @@ canvas.addEventListener('click',e=>{
 function endTurn(){
  if(gameOver)return;enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';
  for(const e of units.filter(u=>u.hp>0&&u.team==='enemy')){
+  e.weaponStatus=advanceWeaponStatus(e.weaponStatus);
   const target=units.filter(u=>u.hp>0&&u.team==='ally').sort((a,b)=>distance(a,e)-distance(b,e))[0];
   if(!target)break;const d=distance(target,e);
   if(d===1){performStrike(e,target);if(target.hp>0&&canCounterattack(target,e,d,!!target.transientStatus,target.weaponReach)&&target.weaponReach===1){say(`${target.name} counterattacks!`);performStrike(target,e);}}
   else{const dx=Math.sign(target.x-e.x),dy=Math.sign(target.y-e.y);const nx=e.x+(Math.abs(target.x-e.x)>Math.abs(target.y-e.y)?dx:0),ny=e.y+(nx===e.x?dy:0);if(terrain[ny]?.[nx]!=='water'&&!units.some(u=>u.hp>0&&u.x===nx&&u.y===ny)){e.x=nx;e.y=ny;}}
  }
  if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
- for(const u of units)if(u.team==='ally'){u.moved=false;u.acted=false;}
+ for(const u of units)if(u.team==='ally'){u.moved=false;u.acted=false;u.weaponStatus=advanceWeaponStatus(u.weaponStatus);}
  enemyPhase=false;document.querySelector('#turn')!.textContent='PLAYER PHASE';selected=null;updatePanel();draw();
 }
 document.querySelector('#end')!.addEventListener('click',endTurn);
