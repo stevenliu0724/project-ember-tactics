@@ -31,7 +31,7 @@ describe('physical exchange RNG order', () => {
     evasion: 0, critClass: 0, ...overrides
   });
   it('checks status proc before hit and can proc on a miss', () => {
-    const rolls = [0.5, 0.1, 0.9, 0.99]; // no 3% double; proc; duration 2; miss
+    const rolls = [0.5, 0.1, 0.0, 0.99]; // no 3% double; proc; duration 2; miss
     let i = 0;
     const defender = makeUnit();
     const result = resolvePhysicalExchange(makeUnit({ weaponEffect: 2, weaponParameter: 100 }), defender,
