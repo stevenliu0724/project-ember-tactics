@@ -1,6 +1,7 @@
 import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
 import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
+import { findReachableTiles, isReachableTile } from './game/pathfinding';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[] };
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -28,12 +29,14 @@ const distance=(a:Unit,b:Unit)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function say(s:string){const li=document.createElement('li');li.textContent=s;logEl.prepend(li);}
 function terrainAt(u:Unit){return terrain[u.y]?.[u.x] ?? 'plain';}
 function terrainDefense(kind:TerrainKind){return kind==='forest'?{attackPercent:100,defensePercent:120}:{attackPercent:100,defensePercent:100};}
+function movementRange(u:Unit){return findReachableTiles(cols,rows,{x:u.x,y:u.y},3,(x,y)=>terrain[y]?.[x]!=='water'&&!units.some(other=>other.hp>0&&other!==u&&other.x===x&&other.y===y));}
 function draw(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.clearRect(0,0,canvas.height,canvas.width);
+ const reachable=selected&&!selected.moved?movementRange(selected):[];
  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
   const t=terrain[y][x];ctx.fillStyle=t==='water'?'#24556a':t==='forest'?'#365b43':'#746d59';ctx.fillRect(x*size,y*size,size-1,size-1);
   if(t==='forest'){ctx.fillStyle='#203e31';ctx.beginPath();ctx.arc(x*size+30,y*size+27,15,0,Math.PI*2);ctx.fill();}
-  if(selected&&selected.team==='ally'&&!selected.moved&&Math.abs(selected.x-x)+Math.abs(selected.y-y)<=3&&t!=='water'&&!units.some(u=>u.hp>0&&u.x===x&&u.y===y)){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
+  if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
  }
  for(const u of units.filter(u=>u.hp>0)){
   ctx.fillStyle=u.team==='ally'?'#f2b84b':'#d86b57';ctx.beginPath();ctx.arc(u.x*size+30,u.y*size+30,19,0,Math.PI*2);ctx.fill();
@@ -82,7 +85,7 @@ canvas.addEventListener('click',e=>{
  const clicked=units.find(u=>u.hp>0&&u.x===x&&u.y===y);
  if(clicked?.team==='ally'){selected=clicked;updatePanel();draw();return;}
  if(!selected||selected.moved||terrain[y]?.[x]==='water'||units.some(u=>u.hp>0&&u.x===x&&u.y===y))return;
- const d=Math.abs(selected.x-x)+Math.abs(selected.y-y);if(d>3)return;
+ if(!isReachableTile(movementRange(selected),{x,y}))return;
  selected.x=x;selected.y=y;selected.moved=true;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 function endTurn(){
