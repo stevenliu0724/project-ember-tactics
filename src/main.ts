@@ -1,8 +1,8 @@
 import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
-import { advancePoisonStatus, applyPoisonStatus, describePoisonStatus, type PoisonStatus } from './game/status';
+import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
 
-type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; poisonStatus?: PoisonStatus };
+type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[] };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="end">End turn</button></div></header>
@@ -16,8 +16,8 @@ const unitEl = document.querySelector<HTMLDivElement>('#unit')!;
 const cols=12, rows=8, size=60;
 const terrain: TerrainKind[][] = Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x):TerrainKind => (x===5 && y>1 && y<7) ? 'water' : ((x*7+y*3)%13===0 ? 'forest':'plain')));
 const units: Unit[] = [
- {name:'Sol · Vanguard',team:'ally',x:1,y:2,hp:28,maxHp:28,ap:9,dp:5,hit:82,evasion:8,critClass:0,weaponEffect:0,weaponReach:1},
- {name:'Ares · Ranger',team:'ally',x:1,y:4,hp:22,maxHp:22,ap:7,dp:3,hit:88,evasion:12,critClass:1,weaponEffect:3,weaponReach:1},
+ {name:'Sol · Vanguard',team:'ally',x:1,y:2,hp:28,maxHp:28,ap:9,dp:5,hit:82,evasion:8,critClass:0,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
+ {name:'Ares · Ranger',team:'ally',x:1,y:4,hp:22,maxHp:22,ap:7,dp:3,hit:88,evasion:12,critClass:1,weaponEffect:3,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
  {name:'Yuni · Adept',team:'ally',x:2,y:3,hp:18,maxHp:18,ap:8,dp:2,hit:84,evasion:6,critClass:2,weaponEffect:4,weaponParameter:8,weaponReach:1},
  {name:'Ash Raider',team:'enemy',x:9,y:2,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:0,weaponReach:1},
  {name:'Ash Raider',team:'enemy',x:10,y:4,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:2,weaponParameter:20,weaponReach:1},
@@ -45,16 +45,23 @@ function draw(){
 function updatePanel(){
  if(!selected){unitEl.innerHTML='<p>Select a unit on the battlefield.</p>';return;}
  const terrainName=terrainAt(selected);
- unitEl.innerHTML=`<h2>${selected.name}</h2><p>HP: ${selected.hp}/${selected.maxHp}</p><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${describePoisonStatus(selected.poisonStatus)}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><button id="attack" ${selected.acted?'disabled':''}>Attack adjacent enemy</button>`;
+ unitEl.innerHTML=`<h2>${selected.name}</h2><p>HP: ${selected.hp}/${selected.maxHp}</p><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${selected.transients.some(v=>v>0)?selected.transients.map((v,i)=>v?`+0x${(NATIVE_TRANSIENT_START+i).toString(16)}: ${v}`:null).filter(Boolean).join(' · '):'None'}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><button id="attack" ${selected.acted?'disabled':''}>Attack adjacent enemy</button>`;
  unitEl.querySelector('#attack')?.addEventListener('click',attack);
 }
 function performStrike(attacker:Unit,defender:Unit){
  const result=resolvePhysicalExchange(attacker,defender,terrainDefense(terrainAt(defender)));
  for(const strike of result.strikes){
   say(formatStrike(attacker.name,defender.name,strike));
-  if(strike.statusProc){defender.poisonStatus=applyPoisonStatus(defender.poisonStatus,strike.statusDuration);say(`${defender.name} is poisoned for ${strike.statusDuration} phases (original transient +0x25).`);}
+  if(strike.statusProc){defender.transients[0x25-NATIVE_TRANSIENT_START]=Math.max(defender.transients[0x25-NATIVE_TRANSIENT_START],strike.statusDuration);say(`${defender.name} receives transient +0x25 for ${strike.statusDuration} phases.`);}
  }
  if(result.defeated)say(`${defender.name} is defeated.`);
+}
+function advanceNativePhase(selector:number){
+ const roster:NativeTransientUnitState[]=units.map(u=>({hp:u.hp,maxHp:u.maxHp,recordByte5:u.recordByte5,recordByte6:u.recordByte6,transients:[...u.transients]}));
+ const result=advanceNativeTransientPhase(roster,selector);
+ result.units.forEach((state,i)=>{const u=units[i];u.hp=state.hp;u.recordByte5=state.recordByte5;u.transients=state.transients;});
+ for(const hit of result.damage){const u=units[hit.unitIndex];say(`Selector ${selector}: ${u.name} takes ${hit.amount} poison damage.`);if(hit.after===0)say(`${u.name} falls to poison.`);}
+ for(const item of result.expired)say(`${units[item.unitIndex].name}: transient +0x${item.offset.toString(16)} expires.`);
 }
 function attack(){
  if(!selected||selected.acted||enemyPhase)return;
@@ -79,16 +86,15 @@ canvas.addEventListener('click',e=>{
  selected.x=x;selected.y=y;selected.moved=true;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 function endTurn(){
- if(gameOver)return;enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';
+ if(gameOver)return;advanceNativePhase(1);advanceNativePhase(0);enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';
  for(const e of units.filter(u=>u.hp>0&&u.team==='enemy')){
-  if(e.poisonStatus){const tick=advancePoisonStatus(e.poisonStatus,e.hp,e.maxHp);e.poisonStatus=tick.status;e.hp=tick.hp;say(`${e.name} takes ${tick.damage} poison damage.`);if(e.hp<=0)say(`${e.name} falls to poison.`);}
   const target=units.filter(u=>u.hp>0&&u.team==='ally').sort((a,b)=>distance(a,e)-distance(b,e))[0];
   if(!target)break;const d=distance(target,e);
   if(d===1){performStrike(e,target);if(target.hp>0&&canCounterattack(target,e,d,!!target.transientStatus,target.weaponReach)&&target.weaponReach===1){say(`${target.name} counterattacks!`);performStrike(target,e);}}
   else{const dx=Math.sign(target.x-e.x),dy=Math.sign(target.y-e.y);const nx=e.x+(Math.abs(target.x-e.x)>Math.abs(target.y-e.y)?dx:0),ny=e.y+(nx===e.x?dy:0);if(terrain[ny]?.[nx]!=='water'&&!units.some(u=>u.hp>0&&u.x===nx&&u.y===ny)){e.x=nx;e.y=ny;}}
  }
  if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
- for(const u of units)if(u.team==='ally'){u.moved=false;u.acted=false;if(u.poisonStatus){const tick=advancePoisonStatus(u.poisonStatus,u.hp,u.maxHp);u.poisonStatus=tick.status;u.hp=tick.hp;say(`${u.name} takes ${tick.damage} poison damage.`);if(u.hp<=0)say(`${u.name} falls to poison.`);}}
+ for(const u of units)if(u.team==='ally'){u.moved=false;u.acted=false;}advanceNativePhase(2);
  enemyPhase=false;document.querySelector('#turn')!.textContent='PLAYER PHASE';selected=null;updatePanel();draw();
 }
 document.querySelector('#end')!.addEventListener('click',endTurn);
