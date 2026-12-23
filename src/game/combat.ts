@@ -4,6 +4,7 @@ export type WeaponEffect = 0 | 2 | 3 | 4;
 export interface Combatant {
   name: string;
   hp: number;
+  maxHp: number;
   ap: number;
   dp: number;
   hit: number;
@@ -81,10 +82,11 @@ export function canCounterattack(
   defender: Combatant,
   attacker: Combatant,
   distance: number,
-  defenderTransientStatus: boolean
+  defenderTransientStatus: boolean,
+  weaponReach: number
 ): boolean {
-  return defender.hp > 0 && attacker.hp > 0 && distance === 1 &&
-    !defenderTransientStatus && (defender.weaponEffect !== undefined || true);
+  return defender.hp > 0 && attacker.hp > 0 && distance <= weaponReach &&
+    !defenderTransientStatus;
 }
 
 export function formatStrike(attackerName: string, defenderName: string, result: StrikeResult): string {
