@@ -92,3 +92,38 @@ describe('independent terrain modifiers', () => {
     expect(result.strikes[0].damage).toBe(9);
   });
 });
+
+
+describe('critical and strike termination rules', () => {
+  const makeUnit = (overrides: Partial<Combatant> = {}): Combatant => ({
+    name: 'unit', hp: 100, maxHp: 100, ap: 10, dp: 2, hit: 100,
+    evasion: 0, critClass: 0, ...overrides
+  });
+
+  it('adds weapon effect 4 parameter to the class critical chance', () => {
+    const rolls = [0.5, 0.5, 0.10]; // no natural double, hit, critical within 5% + 8%
+    let i = 0;
+    const result = resolvePhysicalExchange(
+      makeUnit({ weaponEffect: 4, weaponParameter: 8 }),
+      makeUnit(),
+      { attackPercent: 100, defensePercent: 100 },
+      { attackPercent: 100, defensePercent: 100 },
+      () => rolls[i++] ?? 0.99
+    );
+    expect(result.strikes[0].critical).toBe(true);
+  });
+
+  it('stops the exchange immediately when the first strike defeats the target', () => {
+    const rolls = [0.5, 0.5, 0.99, 0.5]; // no natural double, hit, no critical, damage variance
+    let i = 0;
+    const result = resolvePhysicalExchange(
+      makeUnit({ ap: 30, weaponEffect: 3 }),
+      makeUnit({ hp: 1, dp: 0 }),
+      { attackPercent: 100, defensePercent: 100 },
+      { attackPercent: 100, defensePercent: 100 },
+      () => rolls[i++] ?? 0.99
+    );
+    expect(result.defeated).toBe(true);
+    expect(result.strikes).toHaveLength(1);
+  });
+});
