@@ -31,7 +31,7 @@ function terrainAt(u:Unit){return terrain[u.y]?.[u.x] ?? 'plain';}
 function terrainDefense(kind:TerrainKind){return kind==='forest'?{attackPercent:100,defensePercent:120}:{attackPercent:100,defensePercent:100};}
 function movementRange(u:Unit){return findReachableTiles(cols,rows,{x:u.x,y:u.y},3,(x,y)=>terrain[y]?.[x]!=='water'&&!units.some(other=>other.hp>0&&other!==u&&other.x===x&&other.y===y));}
 function draw(){
- ctx.clearRect(0,0,canvas.height,canvas.width);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
  const reachable=selected&&!selected.moved?movementRange(selected):[];
  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
   const t=terrain[y][x];ctx.fillStyle=t==='water'?'#24556a':t==='forest'?'#365b43':'#746d59';ctx.fillRect(x*size,y*size,size-1,size-1);
