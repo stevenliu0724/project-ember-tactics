@@ -1,24 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { advanceWeaponStatus, applyWeaponStatus, describeWeaponStatus } from '../src/game/status';
-import { canCounterattack } from '../src/game/combat';
+import { advancePoisonStatus, applyPoisonStatus, describePoisonStatus } from '../src/game/status';
+import { canCounterattack, resolvePhysicalExchange, type Combatant } from '../src/game/combat';
 
-describe('weapon status lifecycle', () => {
-  it('applies a duration and reports it', () => {
-    const status = applyWeaponStatus(undefined, 3);
-    expect(status.remainingActivations).toBe(3);
-    expect(describeWeaponStatus(status)).toBe('Weapon status (3 activations)');
+describe('original +0x25 poison transient', () => {
+  it('stores duration and identifies the recovered raw offset', () => {
+    const status = applyPoisonStatus(undefined, 3);
+    expect(status.remainingPhases).toBe(3);
+    expect(describePoisonStatus(status)).toContain('+0x25');
   });
-  it('keeps the longer duration when refreshed', () => {
-    expect(applyWeaponStatus({ remainingActivations: 4 }, 2).remainingActivations).toBe(4);
-    expect(applyWeaponStatus({ remainingActivations: 1 }, 3).remainingActivations).toBe(3);
+  it('deals floor(MaxHP / 10), then decrements duration', () => {
+    const tick = advancePoisonStatus({ remainingPhases: 2 }, 30, 99);
+    expect(tick.damage).toBe(9);
+    expect(tick.hp).toBe(21);
+    expect(tick.status?.remainingPhases).toBe(1);
   });
-  it('decreases at the affected unit activation and expires at zero', () => {
-    expect(advanceWeaponStatus({ remainingActivations: 2 })).toEqual({ remainingActivations: 1 });
-    expect(advanceWeaponStatus({ remainingActivations: 1 })).toBeUndefined();
-    expect(advanceWeaponStatus(undefined)).toBeUndefined();
+  it('clamps poison damage at zero and expires after final phase', () => {
+    const tick = advancePoisonStatus({ remainingPhases: 1 }, 5, 100);
+    expect(tick.damage).toBe(5);
+    expect(tick.hp).toBe(0);
+    expect(tick.status).toBeUndefined();
   });
-  it('normalizes invalid duration values to zero', () => {
-    expect(applyWeaponStatus(undefined, -2).remainingActivations).toBe(0);
+  it('does nothing when no poison is active', () => {
+    expect(advancePoisonStatus(undefined, 30, 100)).toEqual({ status: undefined, hp: 30, damage: 0 });
+  });
+});
+
+describe('physical exchange RNG order', () => {
+  const makeUnit = (overrides: Partial<Combatant> = {}): Combatant => ({
+    name: 'unit', hp: 100, maxHp: 100, ap: 10, dp: 2, hit: 100,
+    evasion: 0, critClass: 0, ...overrides
+  });
+  it('checks status proc before hit and can proc on a miss', () => {
+    const rolls = [0.5, 0.1, 0.9, 0.99]; // no 3% double; proc; duration 2; miss
+    let i = 0;
+    const defender = makeUnit();
+    const result = resolvePhysicalExchange(makeUnit({ weaponEffect: 2, weaponParameter: 100 }), defender,
+      { attackPercent: 100, defensePercent: 100 }, () => rolls[i++] ?? 0.99);
+    expect(result.strikes[0].hit).toBe(false);
+    expect(result.strikes[0].statusProc).toBe(true);
+    expect(result.strikes[0].statusDuration).toBe(2);
+  });
+  it('always consumes the opening double-strike roll before weapon effect 3', () => {
+    const rolls = [0.5, 0.5, 0.99, 0.5, 0.99, 0.5, 0.99];
+    let i = 0;
+    const result = resolvePhysicalExchange(makeUnit({ weaponEffect: 3 }), makeUnit(),
+      { attackPercent: 100, defensePercent: 100 }, () => rolls[i++] ?? 0.99);
+    expect(result.strikes).toHaveLength(2);
   });
 });
 
