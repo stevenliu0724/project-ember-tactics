@@ -86,7 +86,7 @@ canvas.addEventListener('click',e=>{
  selected.x=x;selected.y=y;selected.moved=true;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 function endTurn(){
- if(gameOver)return;advanceNativePhase(1);advanceNativePhase(0);enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';
+ if(gameOver)return;advanceNativePhase(1);enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';advanceNativePhase(0);
  for(const e of units.filter(u=>u.hp>0&&u.team==='enemy')){
   const target=units.filter(u=>u.hp>0&&u.team==='ally').sort((a,b)=>distance(a,e)-distance(b,e))[0];
   if(!target)break;const d=distance(target,e);
