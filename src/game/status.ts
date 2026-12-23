@@ -1,20 +1,34 @@
-export interface ActiveWeaponStatus {
-  /** Remaining affected-unit activations. */
-  remainingActivations: number;
+export const POISON_TRANSIENT_OFFSET = 0x25;
+
+export interface PoisonStatus {
+  /** Original weapon effect 2 writes this duration to unit offset +0x25. */
+  remainingPhases: number;
 }
 
-export function applyWeaponStatus(current: ActiveWeaponStatus | undefined, duration: number): ActiveWeaponStatus {
+export function applyPoisonStatus(current: PoisonStatus | undefined, duration: number): PoisonStatus {
   const safeDuration = Math.max(0, Math.floor(duration));
-  return { remainingActivations: Math.max(current?.remainingActivations ?? 0, safeDuration) };
+  return { remainingPhases: Math.max(current?.remainingPhases ?? 0, safeDuration) };
 }
 
-/** Call when this unit's next activation begins. Returns undefined when the effect expires. */
-export function advanceWeaponStatus(status: ActiveWeaponStatus | undefined): ActiveWeaponStatus | undefined {
-  if (!status) return undefined;
-  const remainingActivations = Math.max(0, status.remainingActivations - 1);
-  return remainingActivations > 0 ? { remainingActivations } : undefined;
+/**
+ * Mirrors the recovered +0x25 phase behavior: deal floor(MaxHP / 10),
+ * clamp HP at zero, then decrement the transient duration.
+ */
+export function advancePoisonStatus(
+  status: PoisonStatus | undefined,
+  hp: number,
+  maxHp: number
+): { status: PoisonStatus | undefined; hp: number; damage: number } {
+  if (!status || status.remainingPhases <= 0) return { status: undefined, hp, damage: 0 };
+  const damage = Math.min(Math.max(0, hp), Math.floor(Math.max(0, maxHp) / 10));
+  const remainingPhases = status.remainingPhases - 1;
+  return {
+    status: remainingPhases > 0 ? { remainingPhases } : undefined,
+    hp: Math.max(0, hp - damage),
+    damage
+  };
 }
 
-export function describeWeaponStatus(status: ActiveWeaponStatus | undefined): string {
-  return status ? `Weapon status (${status.remainingActivations} activations)` : 'None';
+export function describePoisonStatus(status: PoisonStatus | undefined): string {
+  return status ? `Poison (+0x25): ${status.remainingPhases} phases left` : 'None';
 }
