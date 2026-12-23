@@ -35,7 +35,7 @@ describe('physical exchange RNG order', () => {
     let i = 0;
     const defender = makeUnit();
     const result = resolvePhysicalExchange(makeUnit({ weaponEffect: 2, weaponParameter: 100, hit: 50 }), defender,
-      { attackPercent: 100, defensePercent: 100 }, () => rolls[i++] ?? 0.99);
+      { attackPercent: 100, defensePercent: 100 }, { attackPercent: 100, defensePercent: 100 }, () => rolls[i++] ?? 0.99);
     expect(result.strikes[0].hit).toBe(false);
     expect(result.strikes[0].statusProc).toBe(true);
     expect(result.strikes[0].statusDuration).toBe(2);
@@ -44,7 +44,7 @@ describe('physical exchange RNG order', () => {
     const rolls = [0.5, 0.5, 0.99, 0.5, 0.99, 0.5, 0.99];
     let i = 0;
     const result = resolvePhysicalExchange(makeUnit({ weaponEffect: 3 }), makeUnit(),
-      { attackPercent: 100, defensePercent: 100 }, () => rolls[i++] ?? 0.99);
+      { attackPercent: 100, defensePercent: 100 }, { attackPercent: 100, defensePercent: 100 }, () => rolls[i++] ?? 0.99);
     expect(result.strikes).toHaveLength(2);
   });
 });
@@ -57,5 +57,38 @@ describe('counterattack eligibility', () => {
     expect(canCounterattack(healthy, healthy, 1, true, 1)).toBe(false);
     expect(canCounterattack({ ...healthy, hp: 0 }, healthy, 1, false, 1)).toBe(false);
     expect(canCounterattack(healthy, healthy, 1, false, 2)).toBe(false);
+  });
+});
+
+
+describe('independent terrain modifiers', () => {
+  const makeUnit = (overrides: Partial<Combatant> = {}): Combatant => ({
+    name: 'unit', hp: 100, maxHp: 100, ap: 20, dp: 10, hit: 100,
+    evasion: 0, critClass: 6, ...overrides
+  });
+  const noDoubleStrike = () => 0.5;
+
+  it('uses the attacker tile for AP and defender tile for DP', () => {
+    const defender = makeUnit({ hp: 100, dp: 10 });
+    const result = resolvePhysicalExchange(
+      makeUnit({ ap: 20 }),
+      defender,
+      { attackPercent: 50, defensePercent: 100 },
+      { attackPercent: 100, defensePercent: 200 },
+      noDoubleStrike
+    );
+    // floor(20 * 50%) = 10 AP; floor(10 * 200%) = 20 DP; damage floors to zero.
+    expect(result.strikes[0].damage).toBe(0);
+  });
+
+  it('does not let defender terrain change attacker AP', () => {
+    const result = resolvePhysicalExchange(
+      makeUnit({ ap: 20 }),
+      makeUnit({ dp: 0 }),
+      { attackPercent: 50, defensePercent: 100 },
+      { attackPercent: 100, defensePercent: 100 },
+      noDoubleStrike
+    );
+    expect(result.strikes[0].damage).toBe(9);
   });
 });
