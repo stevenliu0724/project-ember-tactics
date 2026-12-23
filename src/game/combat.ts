@@ -1,0 +1,95 @@
+export type TerrainKind = 'plain' | 'forest' | 'water';
+export type WeaponEffect = 0 | 2 | 3 | 4;
+
+export interface Combatant {
+  name: string;
+  hp: number;
+  ap: number;
+  dp: number;
+  hit: number;
+  evasion: number;
+  critClass: number;
+  weaponEffect?: WeaponEffect;
+  weaponParameter?: number;
+}
+
+export interface TerrainDefense {
+  attackPercent: number;
+  defensePercent: number;
+}
+
+export interface StrikeResult {
+  hit: boolean;
+  critical: boolean;
+  damage: number;
+  statusProc: boolean;
+}
+
+export interface ExchangeResult {
+  strikes: StrikeResult[];
+  defeated: boolean;
+}
+
+const CLASS_CRIT = [5, 3, 3, 5, 3, 3, 0, 18, 5, 3, 3, 12, 3, 3, 12, 10, 6, 3, 3, 7, 3, 3, 30, 18];
+
+function rollPercent(random: () => number): number {
+  return Math.floor(random() * 100);
+}
+
+/** Reproduces the reference game's integer-style physical damage sequence as closely as current prototype data allows. */
+export function resolvePhysicalExchange(
+  attacker: Combatant,
+  defender: Combatant,
+  terrain: TerrainDefense,
+  random: () => number = Math.random
+): ExchangeResult {
+  const strikes: StrikeResult[] = [];
+  const effect = attacker.weaponEffect ?? 0;
+  const parameter = attacker.weaponParameter ?? 0;
+  const attackerAp = Math.floor(attacker.ap * terrain.attackPercent / 100);
+  const defenderDp = Math.floor(defender.dp * terrain.defensePercent / 100);
+
+  let extraStrike = effect === 3;
+  if (!extraStrike && rollPercent(random) < 3) extraStrike = true;
+
+  for (let strike = 0; strike < (extraStrike ? 2 : 1); strike++) {
+    let statusProc = false;
+    let critBonus = effect === 4 ? parameter : 0;
+    if (effect === 2) statusProc = rollPercent(random) < parameter;
+
+    const hit = rollPercent(random) < attacker.hit - defender.evasion;
+    if (!hit) {
+      strikes.push({ hit: false, critical: false, damage: 0, statusProc: false });
+      continue;
+    }
+
+    const critChance = Math.max(0, (CLASS_CRIT[attacker.critClass] ?? 0) + critBonus);
+    const critical = rollPercent(random) < critChance;
+    const effectiveDp = critical ? Math.floor(defenderDp / 2) : defenderDp;
+    const base = Math.max(0, Math.floor(9 * (attackerAp - effectiveDp) / 10));
+    const randomSpan = Math.floor(base / 9);
+    const damage = base + (randomSpan > 0 ? Math.floor(random() * randomSpan) : 0);
+    defender.hp = Math.max(0, defender.hp - damage);
+    strikes.push({ hit: true, critical, damage, statusProc });
+    if (defender.hp <= 0) break;
+  }
+
+  return { strikes, defeated: defender.hp <= 0 };
+}
+
+export function canCounterattack(
+  defender: Combatant,
+  attacker: Combatant,
+  distance: number,
+  defenderTransientStatus: boolean
+): boolean {
+  return defender.hp > 0 && attacker.hp > 0 && distance === 1 &&
+    !defenderTransientStatus && (defender.weaponEffect !== undefined || true);
+}
+
+export function formatStrike(attackerName: string, defenderName: string, result: StrikeResult): string {
+  if (!result.hit) return `${attackerName} misses ${defenderName}.`;
+  const critical = result.critical ? ' Critical hit!' : '';
+  const status = result.statusProc ? ' Weapon effect activates.' : '';
+  return `${attackerName} hits ${defenderName} for ${result.damage} damage.${critical}${status}`;
+}
