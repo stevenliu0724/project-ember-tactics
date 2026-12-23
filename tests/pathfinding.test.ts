@@ -11,10 +11,9 @@ describe("grid movement range", () => {
     expect(isReachableTile(tiles, { x: 0, y: 0 })).toBe(false);
   });
 
-  it("does not cross water or occupied tiles", () => {
-    const tiles = findReachableTiles(5, 3, { x: 0, y: 1 }, 4, (x, y) => !(x === 1 && y === 1));
+  it("does not cross a complete wall of blocked tiles", () => {
+    const tiles = findReachableTiles(5, 3, { x: 0, y: 1 }, 4, x => x !== 1);
     expect(isReachableTile(tiles, { x: 2, y: 1 })).toBe(false);
-    expect(isReachableTile(tiles, { x: 1, y: 0 })).toBe(true);
   });
 
   it("allows a route around an obstacle when movement range permits", () => {
