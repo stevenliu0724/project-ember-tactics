@@ -58,7 +58,7 @@ function attack(){
  const target=units.find(u=>u.hp>0&&u.team==='enemy'&&distance(u,attacker)===1);
  if(!target){say('No enemy in melee range.');return;}
  attacker.acted=true;performStrike(attacker,target);
- if(target.hp>0&&canCounterattack(target,attacker,distance(target,attacker),!!target.transientStatus)&&target.weaponReach===1){
+ if(target.hp>0&&canCounterattack(target,attacker,distance(target,attacker),!!target.transientStatus,target.weaponReach)&&target.weaponReach===1){
   say(`${target.name} counterattacks!`);performStrike(target,attacker);
  }
  if(units.every(u=>u.team!=='enemy'||u.hp<=0)){gameOver=true;say('Victory! The Ashen Ford is secured.');}
@@ -79,7 +79,7 @@ function endTurn(){
  for(const e of units.filter(u=>u.hp>0&&u.team==='enemy')){
   const target=units.filter(u=>u.hp>0&&u.team==='ally').sort((a,b)=>distance(a,e)-distance(b,e))[0];
   if(!target)break;const d=distance(target,e);
-  if(d===1){performStrike(e,target);if(target.hp>0&&canCounterattack(target,e,d,!!target.transientStatus)&&target.weaponReach===1){say(`${target.name} counterattacks!`);performStrike(target,e);}}
+  if(d===1){performStrike(e,target);if(target.hp>0&&canCounterattack(target,e,d,!!target.transientStatus,target.weaponReach)&&target.weaponReach===1){say(`${target.name} counterattacks!`);performStrike(target,e);}}
   else{const dx=Math.sign(target.x-e.x),dy=Math.sign(target.y-e.y);const nx=e.x+(Math.abs(target.x-e.x)>Math.abs(target.y-e.y)?dx:0),ny=e.y+(nx===e.x?dy:0);if(terrain[ny]?.[nx]!=='water'&&!units.some(u=>u.hp>0&&u.x===nx&&u.y===ny)){e.x=nx;e.y=ny;}}
  }
  if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
