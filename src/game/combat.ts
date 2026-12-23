@@ -42,14 +42,17 @@ function rollPercent(random: () => number): number {
 export function resolvePhysicalExchange(
   attacker: Combatant,
   defender: Combatant,
-  terrain: TerrainDefense,
+  attackerTerrain: TerrainDefense,
+  defenderTerrain: TerrainDefense,
   random: () => number = Math.random
 ): ExchangeResult {
   const strikes: StrikeResult[] = [];
   const effect = attacker.weaponEffect ?? 0;
   const parameter = attacker.weaponParameter ?? 0;
-  const attackerAp = Math.floor(attacker.ap * terrain.attackPercent / 100);
-  const defenderDp = Math.floor(defender.dp * terrain.defensePercent / 100);
+  // The original calculates each unit's terrain modifier from its own tile.
+  // Do not reuse the defender's tile for the attacker's AP modifier.
+  const attackerAp = Math.floor(attacker.ap * attackerTerrain.attackPercent / 100);
+  const defenderDp = Math.floor(defender.dp * defenderTerrain.defensePercent / 100);
 
   // The original first rolls the 3% double-strike chance on every exchange,
   // even when weapon effect 3 can grant a separate extra strike.
