@@ -291,3 +291,51 @@ export function drawFordRuin(ctx:CanvasRenderingContext2D,x:number,y:number,size
   }
   ctx.restore();
 }
+
+
+/** Draw a raised isometric terrain diamond with shaded front and side faces. */
+export function drawIsometricTerrainTile(ctx:CanvasRenderingContext2D,cx:number,cy:number,halfW:number,halfH:number,kind:'plain'|'forest'|'water',frame=0){
+ const tileX=Math.round((cx-360)/30),tileY=Math.round((cy-52)/15);
+ const variant=(tileX*7+tileY*11+tileX*tileY)%4;
+ const poly=(points:number[][],fill:string)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill();};
+ const top=kind==='water'?'#397b91':kind==='forest'?'#64844a':'#91a65c';
+ const mid=kind==='water'?'#245c75':kind==='forest'?'#42643b':'#718b4b';
+ const dark=kind==='water'?'#173e59':kind==='forest'?'#2d4c34':'#526d3e';
+ ctx.save();
+ // Deep side walls are deliberately visible; each tile reads as a miniature terrain diorama.
+ poly([[cx-halfW,cy],[cx,cy+halfH],[cx,cy+halfH+11],[cx-halfW,cy+11]],'#17251f');
+ poly([[cx,cy+halfH],[cx+halfW,cy],[cx+halfW,cy+11],[cx,cy+halfH+11]],kind==='water'?'#102e43':'#26382b');
+ poly([[cx-halfW,cy],[cx,cy-halfH],[cx+halfW,cy],[cx,cy+halfH]],mid);
+ poly([[cx-halfW,cy],[cx,cy-halfH],[cx,cy-halfH+3],[cx-halfW+5,cy+2]],kind==='water'?'#78b7c0':'#bdc887');
+ poly([[cx,cy-halfH],[cx+halfW,cy],[cx+halfW-5,cy+2],[cx,cy-halfH+3]],kind==='water'?'#173e56':'#354a32');
+ ctx.save();ctx.beginPath();ctx.moveTo(cx-halfW+2,cy);ctx.lineTo(cx,cy-halfH+2);ctx.lineTo(cx+halfW-2,cy);ctx.lineTo(cx,cy+halfH-2);ctx.closePath();ctx.clip();
+ for(let gy=-5;gy<=5;gy++)for(let gx=-10;gx<=10;gx++){
+  const hash=(gx*17+gy*31+tileX*13+tileY*19+gx*gy*7+2300)%23;
+  const px=cx+gx*3,py=cy+gy*2;
+  if(kind==='water'){
+   if(hash%4===0)ctx.fillRect(px,py,5,1,);
+   if(hash%4===0){ctx.fillStyle=hash%8===0?'#a8d8d0':'#438ba0';ctx.fillRect(px,py,5,1);}
+  }else if(hash%3===0){ctx.fillStyle=kind==='forest'?'#759354':'#a8b96a';ctx.fillRect(px,py,2,2);}
+  else if(hash%9===0){ctx.fillStyle='#344e36';ctx.fillRect(px,py,2,2);}
+ }
+ if(kind==='water'){
+  const shift=frame%48<24?0:4;ctx.fillStyle='#b0e1d8';ctx.fillRect(cx-15+shift,cy-3,13,2);ctx.fillStyle='#83c8cf';ctx.fillRect(cx+5-shift,cy+5,10,1);
+ }else if(kind==='forest'){
+  // A raised canopy with a dark trunk and offset highlight clusters.
+  ctx.fillStyle='#17251d88';ctx.beginPath();ctx.ellipse(cx,cy+4,18,6,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4c392c';ctx.fillRect(cx-4,cy-4,8,17);
+  ctx.fillStyle='#20392d';ctx.fillRect(cx-17,cy-23,34,25);
+  ctx.fillStyle='#315b3c';ctx.fillRect(cx-14,cy-25,28,23);
+  ctx.fillStyle='#477a45';ctx.fillRect(cx-10+(frame%64<32?0:1),cy-28,21,20);
+  ctx.fillStyle='#82a957';ctx.fillRect(cx-5,cy-25,9,7);ctx.fillStyle='#a0bd69';ctx.fillRect(cx-9,cy-20,3,2);
+ }else{
+  ctx.fillStyle='#c4bd70';ctx.fillRect(cx-20,cy+4,2,5);ctx.fillRect(cx+16,cy-1,2,5);
+  if(variant===0){ctx.fillStyle='#405a37';ctx.fillRect(cx+8,cy-6,7,3);ctx.fillStyle='#d8c77d';ctx.fillRect(cx+10,cy-8,3,2);}
+  else if(variant===1){ctx.fillStyle='#8d9275';ctx.fillRect(cx-15,cy+2,7,3);ctx.fillStyle='#c4c5a2';ctx.fillRect(cx-13,cy+1,3,2);}
+  else if(variant===2){ctx.fillStyle='#5e7a42';ctx.fillRect(cx+13,cy+4,3,5);ctx.fillStyle='#e4d18a';ctx.fillRect(cx+14,cy+2,2,2);}
+  else{ctx.fillStyle='#8c9279';ctx.fillRect(cx-20,cy-5,7,3);ctx.fillStyle='#c6c7a5';ctx.fillRect(cx-18,cy-6,3,2);}
+ }
+ ctx.restore();
+ ctx.strokeStyle=kind==='water'?'#193f55':'#405b3b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-halfW+2,cy);ctx.lineTo(cx,cy-halfH+2);ctx.lineTo(cx+halfW-2,cy);ctx.lineTo(cx,cy+halfH-2);ctx.closePath();ctx.stroke();
+ ctx.strokeStyle=kind==='water'?'#80c4c6':'#bdca88';ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(cx-halfW+5,cy-1);ctx.lineTo(cx,cy-halfH+4);ctx.lineTo(cx+halfW-5,cy-1);ctx.stroke();ctx.restore();
+}
