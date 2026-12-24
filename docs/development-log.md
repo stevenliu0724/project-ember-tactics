@@ -1,3 +1,10 @@
+## 2026-12-24 — Directional character presentation
+
+- Mirrored hostile sprites so enemy characters face the allied formation instead of sharing the allies' facing direction.
+- The same renderer change applies to battlefield sprites and selected-unit portraits; combat state and coordinates are untouched.
+- Source commit: `8a322dd`.
+- Validation: no GitHub Actions run has been returned for recent pushes; build/test and Pages deployment remain unverified.
+
 ## 2026-12-24 — Repair terrain renderer source formatting
 
 - Corrected two escaped newline sequences in the terrain renderer that had been written as literal characters rather than line breaks, restoring valid TypeScript source structure.
