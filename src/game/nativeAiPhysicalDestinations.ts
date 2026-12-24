@@ -1,4 +1,4 @@
-import interface NativeGridPoint { x: number; y: number; }
+export interface NativeGridPoint { x: number; y: number; }
 export interface NativePhysicalDestinationInput {
   width: number; height: number; records: Uint8Array; count: number; actorIndex: number;
   selector: number; initialBudget: number; baseFlags: Uint8Array;
