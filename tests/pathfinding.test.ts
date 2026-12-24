@@ -28,3 +28,17 @@ describe("grid movement range", () => {
     expect(() => findReachableTiles(2, 2, { x: 0, y: 0 }, -1, open)).toThrow();
   });
 });
+
+describe("shortest tactical routes", () => {
+  it("routes around blocked cells and returns the first step", async () => {
+    const { findShortestPath } = await import("../src/game/pathfinding");
+    const path=findShortestPath(5,3,{x:0,y:1},p=>p.x===4&&p.y===1,(x,y)=>!(x===1&&y===1));
+    expect(path?.[0]).toEqual({x:0,y:0});
+    expect(path?.at(-1)).toEqual({x:4,y:1});
+    expect(path).toHaveLength(6);
+  });
+  it("returns null when every route is blocked", async () => {
+    const { findShortestPath } = await import("../src/game/pathfinding");
+    expect(findShortestPath(3,3,{x:0,y:1},p=>p.x===2&&p.y===1,x=>x!==1)).toBeNull();
+  });
+});
