@@ -1,3 +1,10 @@
+## 2026-12-24 — Deeper raised-terrain bevel
+
+- Increased the visible front/right side depth of terrain plates so the battlefield reads more clearly as a raised tactical board rather than a flat grid.
+- Kept tile coordinates, passability, terrain defense, and unit placement unchanged.
+- GitHub Actions run `51601543868` passed tests, production build, and GitHub Pages deployment.
+- The current visual pass is still in progress; next focus is environmental animation and stronger landmark composition.
+
 ## 2026-12-24 — Expressive character motion and environmental landmarks
 
 - Added a short forward lunge to attack poses and class-specific slash/magic accents so attacks read more clearly at native battlefield scale.
