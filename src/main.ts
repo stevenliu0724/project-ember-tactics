@@ -31,6 +31,18 @@ const units: Unit[] = [
 ];
 let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;
 let visualFrame = 0;
+type BattleParticle = {x:number;y:number;vx:number;vy:number;born:number;life:number;color:string;size:number;kind:'spark'|'ring'|'number';label?:string};
+const battleParticles:BattleParticle[]=[];
+function burstAt(x:number,y:number,color:string,critical=false,damage?:number){
+ const cx=x*size+30,cy=y*size+25;
+ battleParticles.push({x:cx,y:cy,vx:0,vy:0,born:visualFrame,life:critical?30:20,color,size:critical?15:10,kind:'ring'});
+ const count=critical?14:8;
+ for(let i=0;i<count;i++){
+  const angle=(Math.PI*2*i/count)+(visualFrame%7)*.08,speed=(critical?1.8:1.2)+(i%3)*.45;
+  battleParticles.push({x:cx,y:cy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-0.4,born:visualFrame,life:critical?26:18,color,size:critical?3:2,kind:'spark'});
+ }
+ if(damage!==undefined)battleParticles.push({x:cx,y:cy-12,vx:0,vy:-.65,born:visualFrame,life:38,color:critical?'#fff0a8':'#ffffff',size:critical?18:14,kind:'number',label:String(damage)});
+}
 let hoveredTile: {x:number;y:number}|null=null;
 const distance=(a:Unit,b:Unit)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function say(s:string){const li=document.createElement('li');li.textContent=s;logEl.prepend(li);}
@@ -68,6 +80,17 @@ function draw(){
   }
   if(u.hp>0){ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);}
  }
+ // Short-lived combat particles are rendered above units and below the result overlay.
+ for(let i=battleParticles.length-1;i>=0;i--){
+  const p=battleParticles[i],age=visualFrame-p.born,progress=age/p.life;
+  if(progress>=1){battleParticles.splice(i,1);continue;}
+  const px=p.x+p.vx*age,py=p.y+p.vy*age+(p.kind==='spark'?age*age*.025:0);
+  ctx.save();ctx.globalAlpha=1-progress;ctx.fillStyle=p.color;ctx.strokeStyle=p.color;
+  if(p.kind==='ring'){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py,p.size*(.35+progress),0,Math.PI*2);ctx.stroke();}
+  else if(p.kind==='spark'){ctx.fillRect(px-p.size/2,py-p.size/2,p.size,p.size);}
+  else{ctx.font=`900 ${p.size}px ui-sans-serif,system-ui`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#18202b';ctx.strokeText(p.label??'',px,py);ctx.fillStyle=p.color;ctx.fillText(p.label??'',px,py);}
+  ctx.restore();
+ }
  if(gameOver){
   const outcome=getBattleOutcome(units);
   ctx.save();ctx.fillStyle='rgba(10,15,22,.78)';ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -94,7 +117,11 @@ function performStrike(attacker:Unit,defender:Unit){
  const result=resolvePhysicalExchange(attacker,defender,terrainDefense(terrainAt(attacker)),terrainDefense(terrainAt(defender)));
  for(const strike of result.strikes){
   say(formatStrike(attacker.name,defender.name,strike));
-  if(strike.hit && strike.damage > 0){defender.visualAction='hit';defender.visualActionUntil=visualFrame+8;}
+  if(strike.hit && strike.damage > 0){
+   defender.visualAction='hit';defender.visualActionUntil=visualFrame+8;
+   burstAt(defender.x,defender.y,strike.critical?'#ffe08a':'#e8f2ff',strike.critical,strike.damage);
+  }else if(!strike.hit){burstAt(defender.x,defender.y,'#9fb0c2',false);}
+
   if(strike.statusProc){defender.transients[0x25-NATIVE_TRANSIENT_START]=Math.max(defender.transients[0x25-NATIVE_TRANSIENT_START],strike.statusDuration);say(`${defender.name} receives transient +0x25 for ${strike.statusDuration} phases.`);}
  }
  if(result.defeated){defender.visualAction='defeat';defender.visualActionUntil=visualFrame+24;say(`${defender.name} is defeated.`);}
