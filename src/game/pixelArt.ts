@@ -112,7 +112,8 @@ export function drawUnitSprite(
 /** Draw a deterministic, tile-sized pixel-art terrain patch with tile-specific detail. */
 export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,size:number,kind:'plain'|'forest'|'water',frame=0){
   const unit=4,cols=Math.ceil(size/unit),rows=Math.ceil(size/unit);
-  const tileX=Math.floor(x/size),tileY=Math.floor(y/size);\n  const hash=(a:number,b:number)=>((a*17+b*31+a*b*7+tileX*13+tileY*19)%23+23)%23;\n  const variant=(tileX*7+tileY*11+tileX*tileY)%4;
+  const tileX=Math.floor(x/size),tileY=Math.floor(y/size);
+  const hash=(a:number,b:number)=>((a*17+b*31+a*b*7+tileX*13+tileY*19)%23+23)%23;\n  const variant=(tileX*7+tileY*11+tileX*tileY)%4;
   ctx.save();ctx.beginPath();ctx.rect(x,y,size-1,size-1);ctx.clip();
   if(kind==='water'){
     rect(ctx,x,y,size,size,'#214e68');
