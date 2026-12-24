@@ -2,6 +2,7 @@ import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
 import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
+import { findAdjacentEnemyTarget, isValidMeleeTarget } from './game/targeting';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
@@ -58,7 +59,7 @@ function draw(){
 function updatePanel(){
  if(!selected){unitEl.innerHTML='<p>Select a unit on the battlefield.</p>';return;}
  const terrainName=terrainAt(selected);
- const adjacentTarget=selected.team==='ally'?units.find(u=>u.hp>0&&u.team==='enemy'&&distance(u,selected)===1):undefined;
+ const adjacentTarget=findAdjacentEnemyTarget(selected,units);
  unitEl.innerHTML=`<h2>${selected.name}</h2><p>HP: ${selected.hp}/${selected.maxHp}</p><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${selected.transients.some(v=>v>0)?selected.transients.map((v,i)=>v?`+0x${(NATIVE_TRANSIENT_START+i).toString(16)}: ${v}`:null).filter(Boolean).join(' · '):'None'}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><p>Weapon reach: ${selected.weaponReach} · Adjacent target: ${adjacentTarget?.name ?? 'None'}</p><button id="attack" ${selected.acted||!adjacentTarget?'disabled':''}>${adjacentTarget?`Attack ${adjacentTarget.name}`:'No enemy in range'}</button>`;
  unitEl.querySelector('#attack')?.addEventListener('click',()=>attack(adjacentTarget));
 }
@@ -82,7 +83,7 @@ function advanceNativePhase(selector:number){
 function attack(targetOverride?:Unit){
  if(!selected||selected.acted||enemyPhase)return;
  const attacker=selected;
- const target=targetOverride&&targetOverride.hp>0&&targetOverride.team==='enemy'&&distance(targetOverride,attacker)===1?targetOverride:units.find(u=>u.hp>0&&u.team==='enemy'&&distance(u,attacker)===1);
+ const target=targetOverride&&isValidMeleeTarget(attacker,targetOverride)?targetOverride:findAdjacentEnemyTarget(attacker,units);
  if(!target){say('No enemy in melee range.');return;}
  attacker.acted=true;performStrike(attacker,target);
  if(target.hp>0&&canCounterattack(target,attacker,distance(target,attacker),target.transients[0x26-NATIVE_TRANSIENT_START]>0,target.weaponReach)&&target.weaponReach===1){
