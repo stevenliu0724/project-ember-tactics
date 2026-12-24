@@ -1,3 +1,9 @@
+## 2026-12-24 — Defeat visual state
+
+- Added a short, translucent defeat pose and ground marker so defeated units remain visible briefly instead of disappearing on the exact damage frame.
+- Defeat rendering is driven by a temporary visual state; HP, active-unit cleanup, and victory checks remain unchanged.
+- Validation: source-level integration inspected. Automated tests/build and Pages deployment remain unverified until a matching GitHub Actions run is available.
+
 ## 2026-12-24 — Damage feedback pose
 
 - Added a brief hit-flash pose when a strike deals positive damage.
