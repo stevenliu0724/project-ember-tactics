@@ -46,7 +46,7 @@ describe('native physical AI candidate ranking', () => {
 
   it('does not select priority-zero candidates unless score strictly exceeds zero', () => {
     expect(selectNativePhysicalCandidate([
-      candidate(0, input({ actorWord48: 10, targetWord4A: 9, targetWord40: 20 }))
+      candidate(0, input({ actorWord48: 9, targetWord4A: 9, targetWord40: 20 }))
     ])).toBeUndefined();
   });
 
