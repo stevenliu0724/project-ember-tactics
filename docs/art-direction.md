@@ -1,5 +1,7 @@
 # Project Ember Tactics — Pixel Art Direction v0.2
 
+Hostile sprites are horizontally mirrored so their weapons and faces orient toward the allied formation; this directional treatment is presentation-only and shared by battlefield sprites and unit portraits.
+
 ## Visual identity
 A clean-room fantasy tactical RPG with the warmth and readability of 16-bit console-era pixel art. The battlefield uses a high-angle tactical view; characters use compact, front-facing three-quarter sprites with strong silhouettes and readable class equipment.
 
