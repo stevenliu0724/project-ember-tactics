@@ -1,3 +1,10 @@
+## 2026-12-25 — Isometric terrain prop and character grounding pass
+
+- Added deterministic limestone clusters, scrub, fallen branches, and flower patches to grass diamonds to break up repeated tile patterns.
+- Improved character grounding with a directional contact shadow and a soft selected-unit glow, retaining the original class sprites and battle animation states.
+- All additions are renderer-only; logical grid, pathfinding, combat, and save data are unchanged.
+- Validation: pending GitHub Actions.
+
 ## 2026-12-24 — Isometric battlefield presentation
 
 - Replaced the flat square-board renderer with an isometric diamond-grid battlefield and raised front/side terrain faces.
