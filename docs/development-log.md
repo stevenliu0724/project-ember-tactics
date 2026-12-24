@@ -1,3 +1,11 @@
+## 2026-12-24 — Character portraits and terrain variation
+
+- Added a miniature pixel-art portrait to the selected-unit panel, reusing the class renderer so battlefield and status presentation share the same visual identity.
+- Added deterministic tile-coordinate variation to grass, forest and water details to reduce obvious repeated patterns across the map.
+- Added portrait framing and role/faction labels to the unit identity card.
+- Source commits: `df909e0` (terrain variation), `1cd70bd` (unit portrait integration), `8797ed1` (portrait styling).
+- Validation: no matching GitHub Actions run or status checks have been returned for recent pushes. The live Pages build remains unconfirmed.
+
 ## 2026-12-24 — Character and battlefield art pass
 
 - Reworked the five class sprites into a larger 32×40 pixel design with distinct material palettes, class-specific silhouettes, facial details, armour/robe accents, and clearer weapon profiles.
