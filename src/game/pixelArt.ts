@@ -24,7 +24,7 @@ export function drawUnitSprite(
   role: SpriteRole,
   selected = false,
   frame = 0,
-  action: 'idle' | 'walk' | 'attack' | 'hit' = 'idle'
+  action: 'idle' | 'walk' | 'attack' | 'hit' | 'defeat' = 'idle'
 ) {
   const p = PALETTES[role];
   const s = 1;
@@ -33,6 +33,7 @@ export function drawUnitSprite(
   const top = Math.round(centerY - 18 + idleBob);
   ctx.save();
   ctx.translate(left, top);
+  if (action === 'defeat') ctx.globalAlpha = 0.58;
 
   // Soft ground shadow and selection marker.
   ctx.fillStyle = '#10182088';
@@ -85,6 +86,12 @@ export function drawUnitSprite(
     for (let y = 13; y <= 27; y += 2) pixel(ctx, 23, y, p.accent, s);
     pixel(ctx,22,12,p.metal,s); pixel(ctx,23,11,p.metal,s); pixel(ctx,24,12,p.metal,s);
     pixel(ctx,23,10,teamColor,s);
+  }
+  // Defeat pose is a presentation-only fade and ground marker.
+  if (action === 'defeat') {
+    ctx.fillStyle = '#d9c6a0';
+    ctx.fillRect(5, 34, 23, 2);
+    ctx.fillRect(8, 32, 17, 2);
   }
   // Brief hit flash overlays the silhouette without affecting unit data.
   if (action === 'hit') {
