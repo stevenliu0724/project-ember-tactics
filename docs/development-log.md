@@ -1,3 +1,15 @@
+## 2026-12-24 — First ambient animation pass
+
+- Added a lightweight requestAnimationFrame canvas loop.
+- Added a two-state idle bob to unit sprites and a subtle periodic magical glint for Adept/Mage roles.
+- Added a two-state water-ripple shift to water tiles.
+- Animation is presentation-only: it does not modify turn order, movement, combat rolls, or unit state.
+- Relevant commits:
+  - `d0a9c91640f4884093fae551a8adf4c3f15fc4e3` — sprite and terrain frame support
+  - `bdd78ff` — canvas animation loop integration
+- Validation: source integration checked through GitHub file reads. GitHub Actions has not returned a workflow run for the latest commit; build and deployment remain unverified.
+- Next: implement explicit walk/attack/hit animation states, then author a more distinctive set of class-specific frames. Avoid treating the current bob/glint as completed character animation.
+
 # Development Log
 
 This file records implementation progress so routine milestones do not need individual chat reports. Newest entries go at the top. This log records commits and validation status; it does not replace tests or CI.
