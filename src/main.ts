@@ -2,6 +2,7 @@ import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
 import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
+import { drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[] };
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -39,10 +40,10 @@ function draw(){
   if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
  }
  for(const u of units.filter(u=>u.hp>0)){
-  ctx.fillStyle=u.team==='ally'?'#f2b84b':'#d86b57';ctx.beginPath();ctx.arc(u.x*size+30,u.y*size+30,19,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle=selected===u?'#fff':'#332b25';ctx.lineWidth=selected===u?4:2;ctx.stroke();
-  ctx.fillStyle='#1b1b1b';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText(u.name[0],u.x*size+30,u.y*size+35);
-  ctx.fillStyle='#1b1b1b';ctx.fillRect(u.x*size+9,u.y*size+51,42,5);ctx.fillStyle='#7ed18a';ctx.fillRect(u.x*size+9,u.y*size+51,42*u.hp/u.maxHp,5);
+  const role: SpriteRole = u.name.startsWith('Sol') ? 'vanguard' : u.name.startsWith('Ares') ? 'ranger' : u.name.startsWith('Yuni') ? 'adept' : u.name.startsWith('Cinder') ? 'mage' : 'raider';
+  drawUnitSprite(ctx,u.x*size+30,u.y*size+29,u.team,role,selected===u);
+  ctx.fillStyle='#101820';ctx.fillRect(u.x*size+8,u.y*size+52,44,6);
+  ctx.fillStyle='#7ed18a';ctx.fillRect(u.x*size+9,u.y*size+53,42*u.hp/u.maxHp,4);
  }
 }
 function updatePanel(){
