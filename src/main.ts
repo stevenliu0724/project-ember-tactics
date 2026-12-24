@@ -63,6 +63,7 @@ function performStrike(attacker:Unit,defender:Unit){
  const result=resolvePhysicalExchange(attacker,defender,terrainDefense(terrainAt(attacker)),terrainDefense(terrainAt(defender)));
  for(const strike of result.strikes){
   say(formatStrike(attacker.name,defender.name,strike));
+  if(strike.hit && strike.damage > 0){defender.visualAction='hit';defender.visualActionUntil=visualFrame+8;}
   if(strike.statusProc){defender.transients[0x25-NATIVE_TRANSIENT_START]=Math.max(defender.transients[0x25-NATIVE_TRANSIENT_START],strike.statusDuration);say(`${defender.name} receives transient +0x25 for ${strike.statusDuration} phases.`);}
  }
  if(result.defeated){defender.visualAction='defeat';defender.visualActionUntil=visualFrame+24;say(`${defender.name} is defeated.`);}
