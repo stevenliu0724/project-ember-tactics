@@ -205,7 +205,22 @@ export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,s
     rect(ctx,x+8,y+12,2,5,'#c4bd70');rect(ctx,x+10,y+10,2,3,'#e1d78f');
     rect(ctx,x+45,y+33,2,5,'#c4bd70');rect(ctx,x+47,y+31,2,3,'#e1d78f');
     rect(ctx,x+29,y+48,3,2,'#4c693d');rect(ctx,x+4,y+39,2,2,'#e2ca83');
-    if(variant===1){rect(ctx,x+34,y+17,3,3,'#d7c783');rect(ctx,x+35,y+16,1,1,'#fff0b0');}
+    // Small authored landmarks break up the grass without obscuring unit silhouettes.
+    if(variant===0){
+      rect(ctx,x+35,y+22,8,3,'#405a37');rect(ctx,x+37,y+20,5,3,'#77964b');
+      rect(ctx,x+38,y+19,2,2,'#d8c77d');rect(ctx,x+41,y+21,2,2,'#b6c77a');
+    }else if(variant===1){
+      rect(ctx,x+33,y+17,7,5,'#34463a');rect(ctx,x+34,y+16,6,4,'#8d9275');
+      rect(ctx,x+35,y+16,3,2,'#c4c5a2');rect(ctx,x+38,y+19,2,2,'#6d7861');
+    }else if(variant===2){
+      rect(ctx,x+12,y+30,3,5,'#46613a');rect(ctx,x+15,y+27,2,7,'#5e7a42');
+      rect(ctx,x+13,y+27,2,2,'#e4d18a');rect(ctx,x+16,y+26,2,2,'#d4a7a0');
+      rect(ctx,x+10,y+34,2,2,'#b8c77a');
+    }else{
+      rect(ctx,x+37,y+39,7,3,'#3b5135');rect(ctx,x+39,y+36,5,4,'#8c9279');
+      rect(ctx,x+40,y+35,3,2,'#c6c7a5');rect(ctx,x+42,y+38,2,2,'#68765d');
+      rect(ctx,x+35,y+42,3,2,'#d2c77d');
+    }
   }
   ctx.restore();
   // Fine seams and corner glints keep the tactical grid legible on small screens.
