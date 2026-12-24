@@ -110,6 +110,15 @@
 
 # Development Log
 
+## 2026-12-24 — Clear battle result feedback
+
+- Added a pure battle-outcome rule that distinguishes ongoing combat, victory, and defeat from the living roster.
+- Added tests for both sides alive, enemy elimination, allied elimination, and simultaneous elimination (defeat takes priority).
+- The battlefield now displays a clear result overlay after the existing victory/defeat checks trigger.
+- Commits: `1da3247` (outcome rule), `14ea091` (tests), `275b530` (battlefield result overlay).
+- Validation: automated tests/build and deployment are not yet confirmed for this source update.
+
+
 ## 2026-12-24 — Mobile control and accessibility polish
 
 - Made the header action group wrap on narrow screens so the added Save/Load controls remain usable on phones.
