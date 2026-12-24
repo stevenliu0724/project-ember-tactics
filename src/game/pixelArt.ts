@@ -23,12 +23,13 @@ export function drawUnitSprite(
   team: SpriteTeam,
   role: SpriteRole,
   selected = false,
-  frame = 0
+  frame = 0,
+  action: 'idle' | 'walk' | 'attack' = 'idle'
 ) {
   const p = PALETTES[role];
   const s = 1;
   const left = Math.round(centerX - 13);
-  const idleBob = frame % 48 < 24 ? 0 : -1;
+  const idleBob = action === 'walk' ? (frame % 12 < 6 ? -1 : 1) : (frame % 48 < 24 ? 0 : -1);
   const top = Math.round(centerY - 18 + idleBob);
   ctx.save();
   ctx.translate(left, top);
@@ -87,6 +88,18 @@ export function drawUnitSprite(
   }
   // Small faction marker on the chest.
   pixel(ctx,14,20,teamColor,s);
+  if (action === 'attack') {
+    // Brief, high-contrast slash arc; purely visual and independent of combat resolution.
+    ctx.strokeStyle = '#fff0b0';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(22, 12);
+    ctx.lineTo(31, 4);
+    ctx.lineTo(35, 10);
+    ctx.stroke();
+    ctx.fillStyle = '#f6d477';
+    ctx.fillRect(30, 2, 3, 3);
+  }
   // Subtle two-frame glint keeps magical classes readable without changing combat timing.
   if ((role === 'adept' || role === 'mage') && frame % 36 < 18) {
     ctx.fillStyle = p.accent;
