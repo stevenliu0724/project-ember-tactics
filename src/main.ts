@@ -85,6 +85,18 @@ function draw(){
    ctx.stroke();ctx.setLineDash([]);const target=projectTile(hoveredTile.x,hoveredTile.y);ctx.fillStyle='#fff0c4';ctx.beginPath();ctx.arc(target.x,target.y,5,0,Math.PI*2);ctx.fill();ctx.restore();
   }
  }
+ // Sparse drifting ash catches the light above the battlefield without obscuring units.
+ ctx.save();
+ for(let i=0;i<18;i++){
+  const drift=visualFrame*(.12+(i%4)*.035);
+  const x=(i*89+drift*1.7)%(canvas.width+24)-12;
+  const y=(i*53-drift*.72+canvas.height+24)%(canvas.height+24)-12;
+  const twinkle=.22+((Math.sin(visualFrame*.055+i*2.1)+1)*.16);
+  ctx.globalAlpha=twinkle;
+  ctx.fillStyle=i%5===0?'#e9c98a':'#b9c7a1';
+  ctx.fillRect(x,y,i%6===0?2:1,i%6===0?2:1);
+ }
+ ctx.restore();
  const renderUnits=units.filter(u=>u.hp>0||(u.visualAction==='defeat'&&u.visualActionUntil!==undefined&&visualFrame<u.visualActionUntil))
   .map(u=>({u,depth:u.x+u.y})).sort((a,b)=>a.depth-b.depth);
  for(const entry of renderUnits){
