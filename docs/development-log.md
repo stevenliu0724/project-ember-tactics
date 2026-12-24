@@ -1,3 +1,9 @@
+## 2026-12-25 — Battlefield atmosphere pass
+
+- Added a restrained layer of drifting ash and dust motes to give the isometric battlefield a sense of scale and ambient motion.
+- The motes are deterministic, low-opacity, and rendered behind units; they do not affect targeting, movement, hit detection, or game state.
+- Validation: pending GitHub Actions.
+
 ## 2026-12-25 — Isometric terrain prop and character grounding pass
 
 - Added deterministic limestone clusters, scrub, fallen branches, and flower patches to grass diamonds to break up repeated tile patterns.
