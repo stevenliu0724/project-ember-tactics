@@ -25,3 +25,27 @@ describe('melee target selection', () => {
     expect(isValidMeleeTarget(ally, enemy(2, 3, 0))).toBe(false);
   });
 });
+
+
+describe('weapon-range targeting', () => {
+  it('finds a living enemy within Manhattan weapon reach', async () => {
+    const { findEnemyTarget } = await import('./targeting');
+    const inRange = enemy(4, 2);
+    expect(findEnemyTarget(ally, [enemy(5, 2), inRange], 2)).toBe(inRange);
+  });
+
+  it('rejects targets beyond reach, at zero distance, or when reach is invalid', async () => {
+    const { findEnemyTarget, isValidAttackTarget } = await import('./targeting');
+    expect(findEnemyTarget(ally, [enemy(5, 2)], 2)).toBeUndefined();
+    expect(findEnemyTarget(ally, [{ ...ally }], 3)).toBeUndefined();
+    expect(findEnemyTarget(ally, [enemy(3, 2)], 0)).toBeUndefined();
+    expect(isValidAttackTarget(ally, enemy(5, 2), 2)).toBe(false);
+    expect(isValidAttackTarget(ally, enemy(4, 2), 2)).toBe(true);
+  });
+
+  it('keeps melee targeting limited to one tile', async () => {
+    const { isValidAttackTarget } = await import('./targeting');
+    expect(isValidAttackTarget(ally, enemy(3, 2), 1)).toBe(true);
+    expect(isValidAttackTarget(ally, enemy(4, 2), 1)).toBe(false);
+  });
+});
