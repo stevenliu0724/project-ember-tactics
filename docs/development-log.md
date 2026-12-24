@@ -1,3 +1,11 @@
+## 2026-12-24 — Hover movement path preview
+
+- Added a pointer-driven preview line from the selected allied unit to a hovered reachable destination.
+- The preview uses the same blocked-tile and occupied-unit rules as movement-range calculation; invalid tiles show no route.
+- The path is visual-only and does not reserve tiles, move units, or alter movement points. Touch selection and tap-to-move remain unchanged.
+- Source commit: `9dab919`.
+- Validation: GitHub Actions run `51558269698` passed `npm install`, `npm test`, `npm run build`, and Pages artifact upload. The deploy job was still queued when this entry was written.
+
 ## 2026-12-24 — Centralized tactical movement validation
 
 - Added a shared movement guard that rechecks unit team, HP, movement availability, occupancy, and the reachable-tile set at the input boundary.
