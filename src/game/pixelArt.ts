@@ -22,12 +22,14 @@ export function drawUnitSprite(
   centerY: number,
   team: SpriteTeam,
   role: SpriteRole,
-  selected = false
+  selected = false,
+  frame = 0
 ) {
   const p = PALETTES[role];
   const s = 1;
   const left = Math.round(centerX - 13);
-  const top = Math.round(centerY - 18);
+  const idleBob = frame % 48 < 24 ? 0 : -1;
+  const top = Math.round(centerY - 18 + idleBob);
   ctx.save();
   ctx.translate(left, top);
 
@@ -85,6 +87,12 @@ export function drawUnitSprite(
   }
   // Small faction marker on the chest.
   pixel(ctx,14,20,teamColor,s);
+  // Subtle two-frame glint keeps magical classes readable without changing combat timing.
+  if ((role === 'adept' || role === 'mage') && frame % 36 < 18) {
+    ctx.fillStyle = p.accent;
+    ctx.fillRect(26, 8, 2, 2);
+    ctx.fillRect(28, 13, 1, 1);
+  }
   ctx.restore();
 }
 
@@ -94,7 +102,8 @@ export function drawTerrainTile(
   x: number,
   y: number,
   size: number,
-  kind: 'plain' | 'forest' | 'water'
+  kind: 'plain' | 'forest' | 'water',
+  frame = 0
 ) {
   const unit = 5;
   const cols = Math.ceil(size / unit);
@@ -115,7 +124,8 @@ export function drawTerrainTile(
       }
     }
     ctx.fillStyle='#83c4c7';
-    ctx.fillRect(x+8,y+13,12,2); ctx.fillRect(x+37,y+38,10,2);
+    const rippleShift = frame % 40 < 20 ? 0 : 3;
+    ctx.fillRect(x+8+rippleShift,y+13,12,2); ctx.fillRect(x+37-rippleShift,y+38,10,2);
   } else {
     ctx.fillStyle=kind==='forest'?'#456b42':'#71834a';
     ctx.fillRect(x,y,size,size);
