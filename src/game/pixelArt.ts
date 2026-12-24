@@ -140,6 +140,17 @@ export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,s
       rect(ctx,x+29,y+48,3,2,'#4c693d');rect(ctx,x+4,y+39,2,2,'#d4c17a');
     }
   }
+  // Faceted tile rim: a consistent light source from the upper-left gives the flat grid
+  // a shallow raised-board read without changing its logical coordinates or hit testing.
+  const rim=kind==='water'?'#79b8bf':'#a5b17a';
+  const shade=kind==='water'?'#12364c':'#263d2d';
+  ctx.globalAlpha=.72;
+  rect(ctx,x+1,y+1,size-3,2,rim);
+  rect(ctx,x+1,y+1,2,size-3,rim);
+  ctx.globalAlpha=.58;
+  rect(ctx,x+2,y+size-4,size-4,3,shade);
+  rect(ctx,x+size-4,y+2,3,size-4,shade);
+  ctx.globalAlpha=1;
   ctx.strokeStyle=kind==='water'?'#183d55':'#304a35';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,size-2,size-2);
   ctx.restore();
 }
