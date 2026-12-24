@@ -1,3 +1,11 @@
+## 2026-12-24 — Direct enemy targeting and attack feedback
+
+- Players can now tap an adjacent enemy on the battlefield to attack it directly, instead of being forced to use the side-panel button.
+- Selected allied units visually mark adjacent enemies that are currently in melee range.
+- The unit panel shows the adjacent target and weapon reach, and disables the attack control when no valid adjacent enemy exists.
+- Target selection is range-checked again at the attack boundary; enemy turns and combat resolution are unchanged.
+- Validation: source integration inspected. GitHub Actions result pending.
+
 ## 2026-12-24 — Deterministic gameplay regression tests
 
 - Added Vitest coverage for normal and critical physical damage, status procs on misses, and counterattack eligibility.
@@ -109,7 +117,7 @@ This file records implementation progress so routine milestones do not need indi
 
 - Continue researching and implementing original battle mechanics from the clean-room reference, with tests for each rule.
 - Improve enemy AI only where reference behavior is supported by source research and reproducible tests.
-- Keep Classic and Modern presentation modes genuinely distinct; the current mode switch is still only a label/log toggle.
+- Keep Classic and Modern presentation modes genuinely distinct; the current canvas palette treatment is an initial presentation pass, not a finished separate art set.
 - Maintain browser-first playability and mobile usability.
 - Never claim a build or deployment passed unless GitHub Actions confirms it.
 
