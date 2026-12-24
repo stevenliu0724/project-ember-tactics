@@ -24,7 +24,7 @@ export function drawUnitSprite(
   role: SpriteRole,
   selected = false,
   frame = 0,
-  action: 'idle' | 'walk' | 'attack' = 'idle'
+  action: 'idle' | 'walk' | 'attack' | 'hit' = 'idle'
 ) {
   const p = PALETTES[role];
   const s = 1;
@@ -85,6 +85,13 @@ export function drawUnitSprite(
     for (let y = 13; y <= 27; y += 2) pixel(ctx, 23, y, p.accent, s);
     pixel(ctx,22,12,p.metal,s); pixel(ctx,23,11,p.metal,s); pixel(ctx,24,12,p.metal,s);
     pixel(ctx,23,10,teamColor,s);
+  }
+  // Brief hit flash overlays the silhouette without affecting unit data.
+  if (action === 'hit') {
+    ctx.fillStyle = '#fff0c2';
+    ctx.fillRect(9, 7, 12, 23);
+    ctx.fillStyle = p.dark;
+    ctx.fillRect(12, 15, 6, 2);
   }
   // Small faction marker on the chest.
   pixel(ctx,14,20,teamColor,s);
