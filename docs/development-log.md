@@ -1,3 +1,11 @@
+## 2026-12-24 — Verified raised-board deployment and sprite depth pass
+
+- Confirmed GitHub Actions run `51600550456` completed successfully: TypeScript/Vite build and GitHub Pages deployment both passed.
+- Added role-specific rear silhouettes (vanguard mantle, ranger gear, adept/mage robe tails, raider leather layers) to improve character readability against the battlefield.
+- Reworked sprite grounding with a soft radial contact shadow, faction rim light, and a subtle animated selection ring; added restrained role-specific idle glints.
+- Rendering-only changes: no unit coordinates, combat values, movement, turn order, or random combat outcomes were modified.
+- Next art focus: larger environmental landmarks and more expressive attack/movement animation frames; the art milestone is not yet complete.
+
 ## 2026-12-24 — Native physical-AI destination search
 
 - Ported the verified raw-record destination stage: opposite-selector units mark blocked centres (0x40) and terminal adjacent cells (0x80); terrain movement codes index the caller's 20-byte cost row.
