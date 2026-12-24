@@ -1,3 +1,11 @@
+## 2026-12-24 — Mission objective data model
+
+- Added a typed mission definition for the first scenario, including independently tracked enemy-elimination and squad-survival objectives.
+- Added a pure evaluator that reports current progress, target values, and completion state without mutating battle units.
+- Added tests for partial progress, full completion, empty objective sets, and configurable survivor thresholds.
+- This is the campaign/objective foundation; the current battle HUD still uses its existing mission text and is not yet wired to this evaluator.
+- Validation: source and tests committed; CI/build/deployment status pending.
+
 ## 2026-12-24 — Hover movement path preview
 
 - Added a pointer-driven preview line from the selected allied unit to a hovered reachable destination.
