@@ -4,7 +4,7 @@ import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransie
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
-type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
+type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="end">End turn</button></div></header>
@@ -38,7 +38,7 @@ function draw(){
   const t=terrain[y][x];drawTerrainTile(ctx,x*size,y*size,size,t,visualFrame);
   if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
  }
- for(const u of units.filter(u=>u.hp>0)){
+ for(const u of units.filter(u=>u.hp>0 || (u.visualAction==='defeat' && u.visualActionUntil!==undefined && visualFrame<u.visualActionUntil))){
   const role: SpriteRole = u.name.startsWith('Sol') ? 'vanguard' : u.name.startsWith('Ares') ? 'ranger' : u.name.startsWith('Yuni') ? 'adept' : u.name.startsWith('Cinder') ? 'mage' : 'raider';
   const action = u.visualActionUntil !== undefined && visualFrame < u.visualActionUntil ? (u.visualAction ?? 'idle') : 'idle';
   let renderX = u.x, renderY = u.y;
@@ -48,8 +48,7 @@ function draw(){
     renderY = (u.visualMoveFromY ?? u.y) + (u.y - (u.visualMoveFromY ?? u.y)) * progress;
   }
   drawUnitSprite(ctx,renderX*size+30,renderY*size+29,u.team,role,selected===u,visualFrame,action);
-  ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);
-  ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);
+  if(u.hp>0){ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);}
  }
 }
 function updatePanel(){
@@ -65,7 +64,7 @@ function performStrike(attacker:Unit,defender:Unit){
   say(formatStrike(attacker.name,defender.name,strike));
   if(strike.statusProc){defender.transients[0x25-NATIVE_TRANSIENT_START]=Math.max(defender.transients[0x25-NATIVE_TRANSIENT_START],strike.statusDuration);say(`${defender.name} receives transient +0x25 for ${strike.statusDuration} phases.`);}
  }
- if(result.defeated)say(`${defender.name} is defeated.`);
+ if(result.defeated){defender.visualAction='defeat';defender.visualActionUntil=visualFrame+24;say(`${defender.name} is defeated.`);}
 }
 function advanceNativePhase(selector:number){
  const roster:NativeTransientUnitState[]=units.map(u=>({hp:u.hp,maxHp:u.maxHp,recordByte5:u.recordByte5,recordByte6:u.recordByte6,transients:[...u.transients]}));
