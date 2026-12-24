@@ -1,9 +1,9 @@
-## 2026-12-24 — Isometric battlefield presentation (in progress)
+## 2026-12-24 — Isometric battlefield presentation
 
-- Replaced the square top-down board rendering with an isometric diamond-grid projection and visibly raised terrain side faces.
-- Added back-to-front terrain and unit ordering, projected movement previews, range markers, and inverse pointer mapping so tile selection continues to use the original tactical coordinates.
-- Kept pathfinding, movement costs, occupancy, combat distance, save data, and mission rules on the same logical grid.
-- Validation: CI/build/Pages deployment pending. Mobile pointer testing remains required.
+- Replaced the flat square-board renderer with an isometric diamond-grid battlefield and raised front/side terrain faces.
+- Added back-to-front terrain and unit ordering, projected movement paths and range markers, and inverse pointer mapping for tile selection.
+- Centered the projected board in the canvas and kept logical coordinates, pathfinding, movement costs, occupancy, combat range, save format, and mission rules unchanged.
+- Validation: GitHub Actions run `51612094341` passed `npm install`, the full test suite, production build, Pages artifact upload, and deployment. Build job `159526685315` and deploy job `159526953867` both succeeded.
 
 ## 2026-12-24 — Tactical ranged combat
 
