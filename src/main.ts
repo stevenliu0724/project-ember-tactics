@@ -4,7 +4,7 @@ import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransie
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
-type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[] };
+type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack'; visualActionUntil?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="end">End turn</button></div></header>
@@ -40,7 +40,8 @@ function draw(){
  }
  for(const u of units.filter(u=>u.hp>0)){
   const role: SpriteRole = u.name.startsWith('Sol') ? 'vanguard' : u.name.startsWith('Ares') ? 'ranger' : u.name.startsWith('Yuni') ? 'adept' : u.name.startsWith('Cinder') ? 'mage' : 'raider';
-  drawUnitSprite(ctx,u.x*size+30,u.y*size+29,u.team,role,selected===u,visualFrame);
+  const action = u.visualActionUntil !== undefined && visualFrame < u.visualActionUntil ? (u.visualAction ?? 'idle') : 'idle';
+  drawUnitSprite(ctx,u.x*size+30,u.y*size+29,u.team,role,selected===u,visualFrame,action);
   ctx.fillStyle='#101820';ctx.fillRect(u.x*size+8,u.y*size+52,44,6);
   ctx.fillStyle='#7ed18a';ctx.fillRect(u.x*size+9,u.y*size+53,42*u.hp/u.maxHp,4);
  }
@@ -52,6 +53,7 @@ function updatePanel(){
  unitEl.querySelector('#attack')?.addEventListener('click',attack);
 }
 function performStrike(attacker:Unit,defender:Unit){
+ attacker.visualAction='attack';attacker.visualActionUntil=visualFrame+12;
  const result=resolvePhysicalExchange(attacker,defender,terrainDefense(terrainAt(attacker)),terrainDefense(terrainAt(defender)));
  for(const strike of result.strikes){
   say(formatStrike(attacker.name,defender.name,strike));
@@ -86,7 +88,7 @@ canvas.addEventListener('click',e=>{
  if(clicked?.team==='ally'){selected=clicked;updatePanel();draw();return;}
  if(!selected||selected.moved||terrain[y]?.[x]==='water'||units.some(u=>u.hp>0&&u.x===x&&u.y===y))return;
  if(!isReachableTile(movementRange(selected),{x,y}))return;
- selected.x=x;selected.y=y;selected.moved=true;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
+ selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 function endTurn(){
  if(gameOver)return;advanceNativePhase(1);enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';advanceNativePhase(0);
