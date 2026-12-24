@@ -236,3 +236,38 @@ export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,s
   ctx.strokeStyle=kind==='water'?'#80c4c6':'#bdca88';ctx.globalAlpha=.7;
   ctx.beginPath();ctx.moveTo(x+4,y+3);ctx.lineTo(x+size-5,y+3);ctx.stroke();ctx.restore();
 }
+
+/** Draw a small broken ford monument as a non-blocking battlefield landmark. */
+export function drawFordRuin(ctx:CanvasRenderingContext2D,x:number,y:number,size:number,frame=0){
+  const poly=(points:number[][],fill:string)=>{
+    ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+    for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+    ctx.closePath();ctx.fill();
+  };
+  ctx.save();
+  ctx.fillStyle='#111b1b88';ctx.beginPath();ctx.ellipse(x+30,y+46,23,6,0,0,Math.PI*2);ctx.fill();
+  // Uneven foundation stones, with the front and right faces visibly bevelled.
+  poly([[x+9,y+40],[x+39,y+40],[x+49,y+46],[x+17,y+49]],'#343b39');
+  poly([[x+9,y+40],[x+39,y+40],[x+39,y+44],[x+17,y+47]],'#9b987e');
+  poly([[x+39,y+40],[x+49,y+46],[x+49,y+49],[x+39,y+44]],'#4a514b');
+  // Two fractured uprights frame the old crossing marker.
+  poly([[x+13,y+18],[x+21,y+17],[x+22,y+41],[x+14,y+42]],'#555d55');
+  poly([[x+13,y+18],[x+17,y+15],[x+25,y+16],[x+21,y+20]],'#c1b99b');
+  poly([[x+21,y+20],[x+25,y+16],[x+25,y+39],[x+22,y+41]],'#353e3d');
+  poly([[x+36,y+15],[x+44,y+17],[x+43,y+41],[x+35,y+41]],'#555d55');
+  poly([[x+36,y+15],[x+40,y+12],[x+47,y+16],[x+44,y+20]],'#c1b99b');
+  poly([[x+44,y+20],[x+47,y+16],[x+46,y+39],[x+43,y+41]],'#343d3c');
+  // A broken lintel gives the structure a distinctive silhouette.
+  poly([[x+15,y+18],[x+26,y+11],[x+43,y+14],[x+47,y+19],[x+31,y+23]],'#777d70');
+  poly([[x+15,y+18],[x+26,y+11],[x+28,y+15],[x+19,y+22]],'#c5bea1');
+  poly([[x+28,y+15],[x+43,y+14],[x+47,y+19],[x+31,y+23]],'#414a47');
+  // Chips, a faded crossing sigil, and moss soften the masonry.
+  ctx.fillStyle='#303b38';ctx.fillRect(x+25,y+16,3,2);ctx.fillRect(x+31,y+20,2,2);
+  ctx.fillStyle='#a8a184';ctx.fillRect(x+17,y+26,2,7);ctx.fillRect(x+39,y+24,2,8);
+  ctx.fillStyle='#657b4a';ctx.fillRect(x+11,y+39,5,2);ctx.fillRect(x+42,y+39,5,2);
+  ctx.fillStyle='#d8c38b';ctx.fillRect(x+28,y+27,5,1);ctx.fillRect(x+30,y+25,1,5);
+  if(frame%48<12){
+    ctx.globalAlpha=.55;ctx.fillStyle='#f0d58c';ctx.fillRect(x+29,y+25,3,3);ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
