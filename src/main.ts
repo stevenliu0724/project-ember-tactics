@@ -25,7 +25,7 @@ const units: Unit[] = [
  {name:'Ash Raider',team:'enemy',x:10,y:4,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:2,weaponParameter:20,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
  {name:'Cinder Mage',team:'enemy',x:8,y:6,hp:14,maxHp:14,ap:8,dp:1,hit:80,evasion:4,critClass:7,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]}
 ];
-let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;
+let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;\nlet visualFrame = 0;
 const distance=(a:Unit,b:Unit)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function say(s:string){const li=document.createElement('li');li.textContent=s;logEl.prepend(li);}
 function terrainAt(u:Unit){return terrain[u.y]?.[u.x] ?? 'plain';}
@@ -35,12 +35,12 @@ function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const reachable=selected&&!selected.moved?movementRange(selected):[];
  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
-  const t=terrain[y][x];drawTerrainTile(ctx,x*size,y*size,size,t);
+  const t=terrain[y][x];drawTerrainTile(ctx,x*size,y*size,size,t,visualFrame);
   if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
  }
  for(const u of units.filter(u=>u.hp>0)){
   const role: SpriteRole = u.name.startsWith('Sol') ? 'vanguard' : u.name.startsWith('Ares') ? 'ranger' : u.name.startsWith('Yuni') ? 'adept' : u.name.startsWith('Cinder') ? 'mage' : 'raider';
-  drawUnitSprite(ctx,u.x*size+30,u.y*size+29,u.team,role,selected===u);
+  drawUnitSprite(ctx,u.x*size+30,u.y*size+29,u.team,role,selected===u,visualFrame);
   ctx.fillStyle='#101820';ctx.fillRect(u.x*size+8,u.y*size+52,44,6);
   ctx.fillStyle='#7ed18a';ctx.fillRect(u.x*size+9,u.y*size+53,42*u.hp/u.maxHp,4);
  }
@@ -115,3 +115,9 @@ document.querySelector('#end')!.addEventListener('click',endTurn);
 document.querySelector('#reset')!.addEventListener('click',()=>location.reload());
 document.querySelector('#mode')!.addEventListener('click',()=>{modern=!modern;document.querySelector('#mode')!.textContent=modern?'Modern mode':'Classic mode';say(`Switched to ${modern?'Modern':'Classic'} presentation.`);});
 updatePanel();draw();
+function visualAnimationLoop() {
+  visualFrame = (visualFrame + 1) % 240;
+  draw();
+  window.requestAnimationFrame(visualAnimationLoop);
+}
+window.requestAnimationFrame(visualAnimationLoop);
