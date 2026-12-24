@@ -1,3 +1,10 @@
+## 2026-12-24 — Repair terrain renderer source formatting
+
+- Corrected two escaped newline sequences in the terrain renderer that had been written as literal characters rather than line breaks, restoring valid TypeScript source structure.
+- Re-read the committed renderer and confirmed no literal `\\n` sequences remain in the file.
+- Source commit: `a6ab18d`.
+- Validation: GitHub Actions still returned no run for the push; production build and Pages deployment remain unverified.
+
 ## 2026-12-24 — Character portraits and terrain variation
 
 - Added a miniature pixel-art portrait to the selected-unit panel, reusing the class renderer so battlefield and status presentation share the same visual identity.
