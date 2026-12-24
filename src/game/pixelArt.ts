@@ -96,6 +96,8 @@ export function drawUnitSprite(
   const p=PALETTES[role];
   const left=Math.round(centerX-16),top=Math.round(centerY-20);
   ctx.save();ctx.translate(left,top);
+  // Allies face right toward the field; hostile units face left toward the squad.
+  if(team==='enemy'){ctx.translate(32,0);ctx.scale(-1,1);}
   if(action==='attack'){ctx.translate(16,22);ctx.rotate(frame%12<4?-.09:frame%12<8?.12:0);ctx.translate(-16,-22);}
   if(action==='hit'){ctx.translate(frame%4<2?-2:2,0);}
   if(action==='defeat'){ctx.globalAlpha=.48;ctx.translate(0,5);ctx.rotate(-.08);}
