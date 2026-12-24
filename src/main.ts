@@ -4,12 +4,13 @@ import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransie
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
 import { findAdjacentEnemyTarget, isValidMeleeTarget } from './game/targeting';
 import { isValidMovementDestination } from './game/movement';
+import { createBattleSave, parseBattleSave } from './game/save';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
-  <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="end">End turn</button></div></header>
+  <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="save">Save</button><button id="load">Load</button><button id="end">End turn</button></div></header>
   <main><section class="battle"><div class="mission"><div><small>MISSION 01</small><h2>The Ashen Ford</h2><p>Secure the crossing. Defeat all hostile units.</p></div><span id="turn">PLAYER PHASE</span></div><canvas id="map" width="720" height="480"></canvas><div class="legend"><span>◆ Ally</span><span>◆ Enemy</span><span>■ Forest: defensive terrain</span><span>■ Water: impassable</span></div><p class="controls-hint">Tap an ally to select · Tap a highlighted enemy to attack · Tap an open highlighted tile to move</p></section>
   <aside><h3>Unit status</h3><div id="unit"><p>Select a unit on the battlefield.</p></div><h3>Battle log</h3><ol id="log"><li>Your squad approaches the ford.</li></ol><button class="reset" id="reset">Restart mission</button></aside></main>
   <footer>Combat milestone · Terrain, hit/evasion, criticals, weapon effects and counters</footer>`;
@@ -132,6 +133,38 @@ canvas.addEventListener('click',e=>{
  if(!isValidMovementDestination(selected,{x,y},reachable,occupied))return;
  hoveredTile=null;selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
+const SAVE_KEY = 'ember-tactics-battle-v1';
+function saveBattle(){
+ try {
+  const snapshot=createBattleSave({
+   units:units.map(u=>({name:u.name,team:u.team,x:u.x,y:u.y,hp:u.hp,moved:!!u.moved,acted:!!u.acted,recordByte5:u.recordByte5,recordByte6:u.recordByte6,transients:[...u.transients]})),
+   modern,gameOver,log:Array.from(logEl.querySelectorAll('li')).map(item=>item.textContent??'')
+  });
+  localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));
+  say('Battle saved on this device.');
+ } catch { say('Save failed: browser storage is unavailable or full.'); }
+}
+function loadBattle(){
+ try {
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw){say('No saved battle found on this device.');return;}
+  const snapshot=parseBattleSave(JSON.parse(raw),units.length);
+  if(!snapshot||snapshot.units.some((u,i)=>u.name!==units[i].name||u.team!==units[i].team||u.x>=cols||u.y>=rows)){
+   say('Saved battle is invalid or incompatible with this version.');return;
+  }
+  snapshot.units.forEach((saved,i)=>{
+   const unit=units[i];unit.x=saved.x;unit.y=saved.y;unit.hp=Math.min(saved.hp,unit.maxHp);
+   unit.moved=saved.moved;unit.acted=saved.acted;unit.recordByte5=saved.recordByte5;
+   unit.recordByte6=saved.recordByte6;unit.transients=[...saved.transients];
+   unit.visualAction=undefined;unit.visualActionUntil=undefined;unit.visualMoveFromX=undefined;
+   unit.visualMoveFromY=undefined;unit.visualMoveStart=undefined;unit.visualMoveEnd=undefined;
+  });
+  modern=snapshot.modern;gameOver=snapshot.gameOver;enemyPhase=false;selected=null;hoveredTile=null;
+  logEl.replaceChildren();
+  snapshot.log.forEach(message=>{const item=document.createElement('li');item.textContent=message;logEl.append(item);});
+  applyPresentationMode();say('Saved battle loaded.');updatePanel();draw();
+ } catch { say('Load failed: saved data could not be read.'); }
+}
 function endTurn(){
  if(gameOver)return;advanceNativePhase(1);enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';advanceNativePhase(0);
  for(const e of units.filter(u=>u.hp>0&&u.team==='enemy')){
@@ -156,6 +189,8 @@ function endTurn(){
  enemyPhase=false;document.querySelector('#turn')!.textContent='PLAYER PHASE';selected=null;updatePanel();draw();
 }
 document.querySelector('#end')!.addEventListener('click',endTurn);
+document.querySelector('#save')!.addEventListener('click',saveBattle);
+document.querySelector('#load')!.addEventListener('click',loadBattle);
 document.querySelector('#reset')!.addEventListener('click',()=>location.reload());
 function applyPresentationMode(){
  canvas.classList.toggle('classic-presentation',!modern);
