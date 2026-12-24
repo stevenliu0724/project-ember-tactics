@@ -1,3 +1,10 @@
+## 2026-12-24 — Isometric battlefield presentation (in progress)
+
+- Replaced the square top-down board rendering with an isometric diamond-grid projection and visibly raised terrain side faces.
+- Added back-to-front terrain and unit ordering, projected movement previews, range markers, and inverse pointer mapping so tile selection continues to use the original tactical coordinates.
+- Kept pathfinding, movement costs, occupancy, combat distance, save data, and mission rules on the same logical grid.
+- Validation: CI/build/Pages deployment pending. Mobile pointer testing remains required.
+
 ## 2026-12-24 — Tactical ranged combat
 
 - Generalized target discovery and attack-boundary validation to use Manhattan weapon reach, retaining explicit melee helpers for one-tile attacks.
