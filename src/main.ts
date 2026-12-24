@@ -53,8 +53,28 @@ function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const reachable=selected&&!selected.moved?movementRange(selected):[];
  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
-  const t=terrain[y][x];drawTerrainTile(ctx,x*size,y*size,size,t,visualFrame);
-  if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
+  const t=terrain[y][x],px=x*size,py=y*size;drawTerrainTile(ctx,px,py,size,t,visualFrame);
+  // Draw a narrow, broken shoreline on walkable tiles that border the ford.
+  if(t==='plain'){
+   const banks=[{dx:-1,dy:0,side:'left'},{dx:1,dy:0,side:'right'},{dx:0,dy:-1,side:'top'},{dx:0,dy:1,side:'bottom'}]
+    .filter(b=>terrain[y+b.dy]?.[x+b.dx]==='water');
+   for(const bank of banks){
+    const seed=(x*13+y*19+visualFrame%48)%11;
+    ctx.save();ctx.globalAlpha=.72;ctx.fillStyle='#d6c58a';
+    if(bank.side==='left'||bank.side==='right'){
+     const edge=bank.side==='left'?px+4:px+size-6;
+     ctx.fillRect(edge,py+8+seed,2,13);ctx.fillRect(edge,py+31-seed%5,2,10);
+     ctx.fillStyle='#8b9a5b';ctx.fillRect(edge+(bank.side==='left'?2:-2),py+15+seed,2,3);
+     ctx.fillStyle='#b8a879';ctx.fillRect(edge+(bank.side==='left'?2:-2),py+39-seed%7,3,2);
+    }else{
+     const edge=bank.side==='top'?py+4:py+size-6;
+     ctx.fillRect(px+9+seed,edge,13,2);ctx.fillRect(px+34-seed%5,edge,10,2);
+     ctx.fillStyle='#8b9a5b';ctx.fillRect(px+15+seed,edge+(bank.side==='top'?2:-2),2,3);
+    }
+    ctx.restore();
+   }
+  }
+  if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(px+2,py+2,size-4,size-4);}
  }
  if(selected&&!selected.moved&&hoveredTile&&isReachableTile(reachable,hoveredTile)){
   const passable=(x:number,y:number)=>terrain[y]?.[x]!=='water'&&!units.some(u=>u.hp>0&&u!==selected&&u.x===x&&u.y===y);
