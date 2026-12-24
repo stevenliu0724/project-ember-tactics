@@ -59,7 +59,7 @@ function draw(){
    const banks=[{dx:-1,dy:0,side:'left'},{dx:1,dy:0,side:'right'},{dx:0,dy:-1,side:'top'},{dx:0,dy:1,side:'bottom'}]
     .filter(b=>terrain[y+b.dy]?.[x+b.dx]==='water');
    for(const bank of banks){
-    const seed=(x*13+y*19+visualFrame%48)%11;
+    const seed=(x*13+y*19)%11;
     ctx.save();ctx.globalAlpha=.72;ctx.fillStyle='#d6c58a';
     if(bank.side==='left'||bank.side==='right'){
      const edge=bank.side==='left'?px+4:px+size-6;
