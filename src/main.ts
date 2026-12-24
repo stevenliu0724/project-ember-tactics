@@ -3,6 +3,7 @@ import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant
 import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
 import { findAdjacentEnemyTarget, isValidMeleeTarget } from './game/targeting';
+import { isValidMovementDestination } from './game/movement';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
@@ -103,8 +104,10 @@ canvas.addEventListener('click',e=>{
   if(distance(selected,clicked)!==1){say(`${clicked.name} is outside melee range.`);return;}
   attack(clicked);return;
  }
- if(!selected||selected.moved||terrain[y]?.[x]==='water'||units.some(u=>u.hp>0&&u.x===x&&u.y===y))return;
- if(!isReachableTile(movementRange(selected),{x,y}))return;
+ if(!selected)return;
+ const reachable=movementRange(selected);
+ const occupied=units.filter(u=>u.hp>0&&u!==selected).map(u=>({x:u.x,y:u.y}));
+ if(!isValidMovementDestination(selected,{x,y},reachable,occupied))return;
  selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 function endTurn(){
