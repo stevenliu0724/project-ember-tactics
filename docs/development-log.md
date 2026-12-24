@@ -1,3 +1,12 @@
+## 2026-12-24 — Tactical ranged combat
+
+- Generalized target discovery and attack-boundary validation to use Manhattan weapon reach, retaining explicit melee helpers for one-tile attacks.
+- Gave the Ranger a 3-tile weapon reach, the Adept 2 tiles, and the enemy Cinder Mage 3 tiles; Vanguard and Raiders remain melee units.
+- Added ranged target highlighting and direct battlefield attacks, and updated enemy turns to approach and attack from their own weapon range.
+- Counterattacks remain adjacent-only, so ranged strikes cannot trigger unrealistic distant counters.
+- Added regression coverage for range boundaries, dead/invalid targets, and melee compatibility.
+- Validation: source and tests committed; CI/build/Pages deployment pending.
+
 ## 2026-12-24 — Live mission objective HUD
 
 - Connected the tested Ashen Ford objective evaluator to the battle HUD.
