@@ -27,10 +27,10 @@ describe('native physical AI candidate ranking', () => {
 
   it('adds the helper contribution before applying the target-byte multiplier', () => {
     expect(scoreNativePhysicalCandidate(input({
-      actorWord48: 4, actorWord4A: 12, targetWord48: 10,
+      actorWord48: 20, actorWord4A: 12, targetWord48: 10,
       targetWord4A: 5, targetWord40: 0, helper1DEBEResult: 1,
       targetByte8: 0
-    }))).toEqual({ priority: 18, score: 16 });
+    }))).toEqual({ priority: 18, score: 48 });
   });
 
   it('uses priority before score and preserves the first exact tie', () => {
