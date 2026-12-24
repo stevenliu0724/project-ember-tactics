@@ -7,7 +7,7 @@ import { isValidMovementDestination } from './game/movement';
 import { createBattleSave, parseBattleSave } from './game/save';
 import { getBattleOutcome } from './game/outcome';
 import { ASHEN_FORD_MISSION, evaluateMissionObjectives } from './game/mission';
-import { drawFordRuin, drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
+import { drawFordRuin, drawIsometricTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -21,6 +21,10 @@ const ctx = canvas.getContext('2d')!;
 const logEl = document.querySelector<HTMLOListElement>('#log')!;
 const unitEl = document.querySelector<HTMLDivElement>('#unit')!;
 const cols=12, rows=8, size=60;
+const ISO_ORIGIN_X=360, ISO_ORIGIN_Y=52, ISO_HALF_W=30, ISO_HALF_H=15;
+function projectTile(x:number,y:number){return {x:ISO_ORIGIN_X+(x-y)*ISO_HALF_W,y:ISO_ORIGIN_Y+(x+y)*ISO_HALF_H};}
+function unprojectTile(screenX:number,screenY:number){const dx=(screenX-ISO_ORIGIN_X)/ISO_HALF_W,dy=(screenY-ISO_ORIGIN_Y)/ISO_HALF_H;const x=Math.round((dx+dy)/2),y=Math.round((dy-dx)/2);return Math.abs(dx-(x-y))+Math.abs(dy-(x+y))<=1.08&&x>=0&&x<cols&&y>=0&&y<rows?{x,y}:null;}
+function tileDiamond(x:number,y:number,fill:string){const p=projectTile(x,y);ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(p.x,p.y-ISO_HALF_H);ctx.lineTo(p.x+ISO_HALF_W,p.y);ctx.lineTo(p.x,p.y+ISO_HALF_H);ctx.lineTo(p.x-ISO_HALF_W,p.y);ctx.closePath();ctx.fill();}
 const terrain: TerrainKind[][] = Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x):TerrainKind => (x===5 && y>1 && y<7) ? 'water' : ((x*7+y*3)%13===0 ? 'forest':'plain')));
 const units: Unit[] = [
  {name:'Sol · Vanguard',team:'ally',x:1,y:2,hp:28,maxHp:28,ap:9,dp:5,hit:82,evasion:8,critClass:0,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
@@ -35,14 +39,14 @@ let visualFrame = 0;
 type BattleParticle = {x:number;y:number;vx:number;vy:number;born:number;life:number;color:string;size:number;kind:'spark'|'ring'|'number'|'dust';label?:string};
 const battleParticles:BattleParticle[]=[];
 function dustAt(x:number,y:number){
- const cx=x*size+30,cy=y*size+49;
+ const p=projectTile(x,y),cx=p.x,cy=p.y+13;
  for(let i=0;i<7;i++){
   const angle=(Math.PI*2*i/7)+(visualFrame%5)*.12,speed=.45+(i%3)*.22;
   battleParticles.push({x:cx+(i%3-1)*3,y:cy,vx:Math.cos(angle)*speed,vy:-.35-(i%2)*.2,born:visualFrame,life:15+(i%4)*3,color:i%2?'#c7b18a':'#e0ca9b',size:2+(i%2),kind:'dust'});
  }
 }
 function burstAt(x:number,y:number,color:string,critical=false,damage?:number){
- const cx=x*size+30,cy=y*size+25;
+ const p=projectTile(x,y),cx=p.x,cy=p.y-3;
  battleParticles.push({x:cx,y:cy,vx:0,vy:0,born:visualFrame,life:critical?30:20,color,size:critical?15:10,kind:'ring'});
  const count=critical?14:8;
  for(let i=0;i<count;i++){
@@ -60,57 +64,47 @@ function movementRange(u:Unit){return findReachableTiles(cols,rows,{x:u.x,y:u.y}
 function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const reachable=selected&&!selected.moved?movementRange(selected):[];
- for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
-  const t=terrain[y][x],px=x*size,py=y*size;drawTerrainTile(ctx,px,py,size,t,visualFrame);
-  // Draw a narrow, broken shoreline on walkable tiles that border the ford.
-  if(t==='plain'){
-   const banks=[{dx:-1,dy:0,side:'left'},{dx:1,dy:0,side:'right'},{dx:0,dy:-1,side:'top'},{dx:0,dy:1,side:'bottom'}]
-    .filter(b=>terrain[y+b.dy]?.[x+b.dx]==='water');
-   for(const bank of banks){
-    const seed=(x*13+y*19)%11;
-    ctx.save();ctx.globalAlpha=.72;ctx.fillStyle='#d6c58a';
-    if(bank.side==='left'||bank.side==='right'){
-     const edge=bank.side==='left'?px+4:px+size-6;
-     ctx.fillRect(edge,py+8+seed,2,13);ctx.fillRect(edge,py+31-seed%5,2,10);
-     ctx.fillStyle='#8b9a5b';ctx.fillRect(edge+(bank.side==='left'?2:-2),py+15+seed,2,3);
-     ctx.fillStyle='#b8a879';ctx.fillRect(edge+(bank.side==='left'?2:-2),py+39-seed%7,3,2);
-    }else{
-     const edge=bank.side==='top'?py+4:py+size-6;
-     ctx.fillRect(px+9+seed,edge,13,2);ctx.fillRect(px+34-seed%5,edge,10,2);
-     ctx.fillStyle='#8b9a5b';ctx.fillRect(px+15+seed,edge+(bank.side==='top'?2:-2),2,3);
-    }
-    ctx.restore();
-   }
-  }
-  if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(px+2,py+2,size-4,size-4);}
+ // Draw the ground as a true diamond grid. Back-to-front ordering gives the board depth.
+ const tiles:Array<{x:number;y:number;depth:number}>=[];
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)tiles.push({x,y,depth:x+y});
+ tiles.sort((a,b)=>a.depth-b.depth||a.x-b.x);
+ for(const tile of tiles){
+  const {x,y}=tile,t=terrain[y][x],p=projectTile(x,y);
+  drawIsometricTerrainTile(ctx,p.x,p.y,ISO_HALF_W,ISO_HALF_H,t,visualFrame);
+  if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y}))tileDiamond(x,y,'rgba(246,190,76,.27)');
  }
- // The old ford marker is a decorative overlay, never a blocking tile.
- drawFordRuin(ctx,6*size,1*size,size,visualFrame);
+ // The ruined ford marker sits on the raised tile surface as a non-blocking landmark.
+ const ruin=projectTile(6,1);drawFordRuin(ctx,ruin.x-30,ruin.y-42,60,visualFrame);
  if(selected&&!selected.moved&&hoveredTile&&isReachableTile(reachable,hoveredTile)){
   const passable=(x:number,y:number)=>terrain[y]?.[x]!=='water'&&!units.some(u=>u.hp>0&&u!==selected&&u.x===x&&u.y===y);
   const path=findShortestPath(cols,rows,{x:selected.x,y:selected.y},p=>p.x===hoveredTile!.x&&p.y===hoveredTile!.y,passable);
   if(path&&path.length){
-   ctx.save();ctx.strokeStyle='#ffe3a0';ctx.lineWidth=4;ctx.setLineDash([7,5]);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(selected.x*size+30,selected.y*size+30);
-   for(const point of path)ctx.lineTo(point.x*size+30,point.y*size+30);
-   ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff0c4';ctx.beginPath();ctx.arc(hoveredTile.x*size+30,hoveredTile.y*size+30,7,0,Math.PI*2);ctx.fill();ctx.restore();
+   const from=projectTile(selected.x,selected.y);
+   ctx.save();ctx.strokeStyle='#ffe3a0';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(from.x,from.y);
+   for(const point of path){const p=projectTile(point.x,point.y);ctx.lineTo(p.x,p.y);}
+   ctx.stroke();ctx.setLineDash([]);const target=projectTile(hoveredTile.x,hoveredTile.y);ctx.fillStyle='#fff0c4';ctx.beginPath();ctx.arc(target.x,target.y,5,0,Math.PI*2);ctx.fill();ctx.restore();
   }
  }
- for(const u of units.filter(u=>u.hp>0 || (u.visualAction==='defeat' && u.visualActionUntil!==undefined && visualFrame<u.visualActionUntil))){
+ const renderUnits=units.filter(u=>u.hp>0||(u.visualAction==='defeat'&&u.visualActionUntil!==undefined&&visualFrame<u.visualActionUntil))
+  .map(u=>({u,depth:u.x+u.y})).sort((a,b)=>a.depth-b.depth);
+ for(const entry of renderUnits){
+  const u=entry.u;
   const role: SpriteRole = u.name.startsWith('Sol') ? 'vanguard' : u.name.startsWith('Ares') ? 'ranger' : u.name.startsWith('Yuni') ? 'adept' : u.name.startsWith('Cinder') ? 'mage' : 'raider';
   const action = u.visualActionUntil !== undefined && visualFrame < u.visualActionUntil ? (u.visualAction ?? 'idle') : 'idle';
-  let renderX = u.x, renderY = u.y;
-  if (u.visualMoveStart !== undefined && u.visualMoveEnd !== undefined && visualFrame < u.visualMoveEnd) {
-    const progress = Math.max(0, Math.min(1, (visualFrame - u.visualMoveStart) / (u.visualMoveEnd - u.visualMoveStart)));
-    renderX = (u.visualMoveFromX ?? u.x) + (u.x - (u.visualMoveFromX ?? u.x)) * progress;
-    renderY = (u.visualMoveFromY ?? u.y) + (u.y - (u.visualMoveFromY ?? u.y)) * progress;
+  let renderX=u.x,renderY=u.y;
+  if(u.visualMoveStart!==undefined&&u.visualMoveEnd!==undefined&&visualFrame<u.visualMoveEnd){
+   const progress=Math.max(0,Math.min(1,(visualFrame-u.visualMoveStart)/(u.visualMoveEnd-u.visualMoveStart)));
+   renderX=(u.visualMoveFromX??u.x)+(u.x-(u.visualMoveFromX??u.x))*progress;
+   renderY=(u.visualMoveFromY??u.y)+(u.y-(u.visualMoveFromY??u.y))*progress;
   }
-  drawUnitSprite(ctx,renderX*size+30,renderY*size+29,u.team,role,selected===u,visualFrame,action);
-  if(u.hp>0 && selected && selected.team==='ally' && u.team==='enemy' && !selected.acted && distance(selected,u)<=selected.weaponReach){
-   ctx.save();ctx.strokeStyle='#ffd978';ctx.lineWidth=3;ctx.setLineDash([5,3]);ctx.strokeRect(u.x*size+5,u.y*size+5,size-10,size-10);ctx.restore();
+  const p=projectTile(renderX,renderY);
+  drawUnitSprite(ctx,p.x,p.y-7,u.team,role,selected===u,visualFrame,action);
+  if(u.hp>0&&selected&&selected.team==='ally'&&u.team==='enemy'&&!selected.acted&&distance(selected,u)<=selected.weaponReach){
+   const target=projectTile(u.x,u.y);ctx.save();ctx.strokeStyle='#ffd978';ctx.lineWidth=2.5;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(target.x,target.y-ISO_HALF_H+3);ctx.lineTo(target.x+ISO_HALF_W-4,target.y);ctx.lineTo(target.x,target.y+ISO_HALF_H-3);ctx.lineTo(target.x-ISO_HALF_W+4,target.y);ctx.closePath();ctx.stroke();ctx.restore();
   }
-  if(u.hp>0){ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);}
+  if(u.hp>0){ctx.fillStyle='#101820';ctx.fillRect(p.x-17,p.y+15,34,5);ctx.fillStyle='#7ed18a';ctx.fillRect(p.x-16,p.y+16,32*u.hp/u.maxHp,3);}
  }
- // Short-lived combat particles are rendered above units and below the result overlay.
+ // Combat particles remain in screen space so their trajectories are independent of board projection.
  for(let i=battleParticles.length-1;i>=0;i--){
   const p=battleParticles[i],age=visualFrame-p.born,progress=age/p.life;
   if(progress>=1){battleParticles.splice(i,1);continue;}
@@ -190,7 +184,8 @@ function attack(targetOverride?:Unit){
 }
 function canvasTileFromEvent(e:PointerEvent){
  const r=canvas.getBoundingClientRect();
- return {x:Math.floor((e.clientX-r.left)*canvas.width/r.width/size),y:Math.floor((e.clientY-r.top)*canvas.height/r.height/size)};
+ const sx=(e.clientX-r.left)*canvas.width/r.width,sy=(e.clientY-r.top)*canvas.height/r.height;
+ return unprojectTile(sx,sy)??{x:-1,y:-1};
 }
 canvas.addEventListener('pointermove',e=>{
  if(!selected||selected.moved||enemyPhase||gameOver){if(hoveredTile){hoveredTile=null;draw();}return;}
@@ -202,7 +197,8 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('pointerleave',()=>{if(hoveredTile){hoveredTile=null;draw();}});
 canvas.addEventListener('click',e=>{
  if(enemyPhase||gameOver)return;
- const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*canvas.width/r.width/size),y=Math.floor((e.clientY-r.top)*canvas.height/r.height/size);
+ const r=canvas.getBoundingClientRect(),point=unprojectTile((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);
+ if(!point)return;const {x,y}=point;
  const clicked=units.find(u=>u.hp>0&&u.x===x&&u.y===y);
  if(clicked?.team==='ally'){selected=clicked;hoveredTile=null;updatePanel();draw();return;}
  if(clicked?.team==='enemy'){
