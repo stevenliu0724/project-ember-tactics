@@ -111,46 +111,68 @@ export function drawUnitSprite(
   ctx.restore();
 }
 
-/** Draw a deterministic, tile-sized pixel-art terrain patch with tile-specific detail. */
+/** Draw a deterministic, layered terrain plate with a visible front/right bevel. */
 export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,size:number,kind:'plain'|'forest'|'water',frame=0){
   const unit=4,cols=Math.ceil(size/unit),rows=Math.ceil(size/unit);
   const tileX=Math.floor(x/size),tileY=Math.floor(y/size);
   const hash=(a:number,b:number)=>((a*17+b*31+a*b*7+tileX*13+tileY*19)%23+23)%23;
   const variant=(tileX*7+tileY*11+tileX*tileY)%4;
-  ctx.save();ctx.beginPath();ctx.rect(x,y,size-1,size-1);ctx.clip();
-  if(kind==='water'){
-    rect(ctx,x,y,size,size,'#214e68');
-    for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const h=hash(gx,gy);if(h%4===0)rect(ctx,x+gx*unit+1,y+gy*unit+1,4+(h%3)*3,2,h%8===0?'#65aeb9':'#34758a');}
-    const shift=(frame%48<24?0:4)+(variant%2)*2;rect(ctx,x+7+shift,y+14+(variant%3)*4,15,2,'#8dd4d0');rect(ctx,x+36-shift,y+39-(variant%2)*5,12,2,'#75b9c2');
-    rect(ctx,x+16,y+25,4,2,'#193e59');
-  }else{
-    rect(ctx,x,y,size,size,kind==='forest'?'#385f3d':'#657f45');
-    for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const h=hash(gx,gy);if(h%3===0)rect(ctx,x+gx*unit+1,y+gy*unit+1,2,2,kind==='forest'?'#527b49':'#8ea65b');else if(h%7===0)rect(ctx,x+gx*unit+1,y+gy*unit+1,2,2,'#344d38');}
-    if(kind==='forest'){
-      // Layered canopy with highlights, roots and a visible trunk.
-      rect(ctx,x+25,y+31,10,17,'#604631');rect(ctx,x+20,y+16,23,26,'#253f32');
-      rect(ctx,x+16,y+13,27,26,'#315b3c');rect(ctx,x+20,y+8,22,24,'#477a45');
-      rect(ctx,x+24+(variant%2)*3,y+10+(variant%3),10,8,'#6d9d50');rect(ctx,x+18-(variant%2)*2,y+24,7,5,'#6c9d51');
-      rect(ctx,x+36,y+19,5,7,'#294a36');rect(ctx,x+26,y+37,3,9,'#8a6440');
-      rect(ctx,x+12,y+42,10,2,'#405d39');rect(ctx,x+34,y+45,11,2,'#405d39');
-    }else{
-      // Tufts, pebbles and occasional flowers create a less repetitive field.
-      rect(ctx,x+8,y+12,2,5,'#b1ad61');rect(ctx,x+10,y+10,2,3,'#d6d58a');
-      rect(ctx,x+45,y+33,2,5,'#b1ad61');rect(ctx,x+47,y+31,2,3,'#d6d58a');
-      rect(ctx,x+29,y+48,3,2,'#4c693d');rect(ctx,x+4,y+39,2,2,'#d4c17a');
-    }
+  const polygon=(points:number[][],fill:string)=>{
+    ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+    for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+    ctx.closePath();ctx.fill();
+  };
+  ctx.save();
+  // The dark lower and right faces make each square read as a raised terrain slab.
+  const base=kind==='water'?'#163b53':kind==='forest'?'#243d2d':'#394a32';
+  polygon([[x+2,y+3],[x+size-3,y+3],[x+size-1,y+size-7],[x+size-5,y+size-2],[x+4,y+size-2],[x+1,y+size-6]],'#101a22');
+  polygon([[x+size-4,y+4],[x+size-1,y+7],[x+size-1,y+size-7],[x+size-5,y+size-2]],kind==='water'?'#102e43':'#1b2c25');
+  polygon([[x+2,y+size-7],[x+size-5,y+size-2],[x+4,y+size-2],[x+1,y+size-6]],kind==='water'?'#24536a':'#34472f');
+  const top=ctx.createLinearGradient(x,y,x+size,y+size);
+  if(kind==='water'){top.addColorStop(0,'#397b91');top.addColorStop(.55,'#245c75');top.addColorStop(1,'#173e59');}
+  else if(kind==='forest'){top.addColorStop(0,'#64844a');top.addColorStop(.55,'#42643b');top.addColorStop(1,'#2d4c34');}
+  else{top.addColorStop(0,'#91a65c');top.addColorStop(.5,'#718b4b');top.addColorStop(1,'#526d3e');}
+  polygon([[x+2,y+2],[x+size-3,y+2],[x+size-2,y+size-9],[x+size-6,y+size-5],[x+4,y+size-5],[x+1,y+size-9]],top);
+  // A restrained upper-left highlight and lower-right shadow reinforce the bevel.
+  polygon([[x+2,y+2],[x+size-3,y+2],[x+size-7,y+5],[x+5,y+5]],kind==='water'?'#78b7c0':'#bdc887');
+  polygon([[x+size-3,y+2],[x+size-2,y+size-9],[x+size-6,y+size-5],[x+size-7,y+5]],kind==='water'?'#173e56':'#354a32');
+  ctx.beginPath();ctx.moveTo(x+2,y+2);ctx.lineTo(x+size-3,y+2);ctx.lineTo(x+size-2,y+size-9);ctx.lineTo(x+size-6,y+size-5);ctx.lineTo(x+4,y+size-5);ctx.lineTo(x+1,y+size-9);ctx.closePath();ctx.clip();
+  for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
+    const h=hash(gx,gy);
+    if(kind==='water'){
+      if(h%3===0)rect(ctx,x+gx*unit+1,y+gy*unit+1,3+(h%3)*3,2,h%8===0?'#86c9c8':'#438ba0');
+      if(h%11===0)rect(ctx,x+gx*unit+1,y+gy*unit+3,5,1,'#b0dfd2');
+    }else if(h%3===0)rect(ctx,x+gx*unit+1,y+gy*unit+1,2,2,kind==='forest'?'#759354':'#a8b96a');
+    else if(h%7===0)rect(ctx,x+gx*unit+1,y+gy*unit+1,2,2,'#344e36');
   }
-  // Faceted tile rim: a consistent light source from the upper-left gives the flat grid
-  // a shallow raised-board read without changing its logical coordinates or hit testing.
-  const rim=kind==='water'?'#79b8bf':'#a5b17a';
-  const shade=kind==='water'?'#12364c':'#263d2d';
-  ctx.globalAlpha=.72;
-  rect(ctx,x+1,y+1,size-3,2,rim);
-  rect(ctx,x+1,y+1,2,size-3,rim);
-  ctx.globalAlpha=.58;
-  rect(ctx,x+2,y+size-4,size-4,3,shade);
-  rect(ctx,x+size-4,y+2,3,size-4,shade);
-  ctx.globalAlpha=1;
-  ctx.strokeStyle=kind==='water'?'#183d55':'#304a35';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,size-2,size-2);
+  if(kind==='water'){
+    const shift=(frame%48<24?0:4)+(variant%2)*2;
+    rect(ctx,x+7+shift,y+14+(variant%3)*4,15,2,'#b0e1d8');
+    rect(ctx,x+36-shift,y+39-(variant%2)*5,12,2,'#83c8cf');
+    rect(ctx,x+16,y+25,4,2,'#163e58');
+    rect(ctx,x+29,y+9,9,1,'#4c91a4');
+  }else if(kind==='forest'){
+    // Layered canopy: trunk, rear foliage, broad crown and lit leaf clusters.
+    rect(ctx,x+25,y+31,10,18,'#4c392c');
+    rect(ctx,x+20,y+16,23,27,'#20392d');
+    rect(ctx,x+16,y+13,27,26,'#315b3c');
+    rect(ctx,x+20,y+8,22,24,'#477a45');
+    rect(ctx,x+24+(variant%2)*3,y+10+(variant%3),10,8,'#82a957');
+    rect(ctx,x+18-(variant%2)*2,y+24,7,5,'#79a455');
+    rect(ctx,x+36,y+19,5,7,'#294a36');
+    rect(ctx,x+26,y+37,3,10,'#8a6440');
+    rect(ctx,x+12,y+43,10,2,'#405d39');rect(ctx,x+34,y+45,11,2,'#405d39');
+    rect(ctx,x+22,y+15,3,2,'#a0bd69');rect(ctx,x+37,y+27,3,2,'#6f9a4d');
+  }else{
+    rect(ctx,x+8,y+12,2,5,'#c4bd70');rect(ctx,x+10,y+10,2,3,'#e1d78f');
+    rect(ctx,x+45,y+33,2,5,'#c4bd70');rect(ctx,x+47,y+31,2,3,'#e1d78f');
+    rect(ctx,x+29,y+48,3,2,'#4c693d');rect(ctx,x+4,y+39,2,2,'#e2ca83');
+    if(variant===1){rect(ctx,x+34,y+17,3,3,'#d7c783');rect(ctx,x+35,y+16,1,1,'#fff0b0');}
+  }
   ctx.restore();
+  // Fine seams and corner glints keep the tactical grid legible on small screens.
+  ctx.save();ctx.strokeStyle=kind==='water'?'#193f55':'#405b3b';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x+2.5,y+2.5);ctx.lineTo(x+size-3.5,y+2.5);ctx.lineTo(x+size-2.5,y+size-8.5);ctx.stroke();
+  ctx.strokeStyle=kind==='water'?'#80c4c6':'#bdca88';ctx.globalAlpha=.7;
+  ctx.beginPath();ctx.moveTo(x+4,y+3);ctx.lineTo(x+size-5,y+3);ctx.stroke();ctx.restore();
 }
