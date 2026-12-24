@@ -6,13 +6,14 @@ import { findAdjacentEnemyTarget, isValidMeleeTarget } from './game/targeting';
 import { isValidMovementDestination } from './game/movement';
 import { createBattleSave, parseBattleSave } from './game/save';
 import { getBattleOutcome } from './game/outcome';
+import { ASHEN_FORD_MISSION, evaluateMissionObjectives } from './game/mission';
 import { drawFordRuin, drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="save">Save</button><button id="load">Load</button><button id="end">End turn</button></div></header>
-  <main><section class="battle"><div class="mission"><div><small>MISSION 01</small><h2>The Ashen Ford</h2><p>Secure the crossing. Defeat all hostile units.</p></div><span id="turn">PLAYER PHASE</span></div><canvas id="map" width="720" height="480"></canvas><div class="legend"><span>◆ Ally</span><span>◆ Enemy</span><span>■ Forest: defensive terrain</span><span>■ Water: impassable</span></div><p class="controls-hint">Tap an ally to select · Tap a highlighted enemy to attack · Tap an open highlighted tile to move</p></section>
+  <main><section class="battle"><div class="mission"><div><small>MISSION 01</small><h2>The Ashen Ford</h2><p>Secure the crossing. Defeat all hostile units.</p><div id="objectives" class="objectives" aria-live="polite"></div></div><span id="turn">PLAYER PHASE</span></div><canvas id="map" width="720" height="480"></canvas><div class="legend"><span>◆ Ally</span><span>◆ Enemy</span><span>■ Forest: defensive terrain</span><span>■ Water: impassable</span></div><p class="controls-hint">Tap an ally to select · Tap a highlighted enemy to attack · Tap an open highlighted tile to move</p></section>
   <aside><h3>Unit status</h3><div id="unit"><p>Select a unit on the battlefield.</p></div><h3>Battle log</h3><ol id="log"><li>Your squad approaches the ford.</li></ol><button class="reset" id="reset">Restart mission</button></aside></main>
   <footer>Combat milestone · Terrain, hit/evasion, criticals, weapon effects and counters</footer>`;
 const canvas = document.querySelector<HTMLCanvasElement>('#map')!;
@@ -131,7 +132,18 @@ function draw(){
   ctx.font='12px ui-sans-serif,system-ui';ctx.fillText('Restart mission to play again',canvas.width/2,canvas.height/2+52);ctx.restore();
  }
 }
+function updateMissionObjectives(){
+ const host=document.querySelector<HTMLDivElement>('#objectives');
+ if(!host)return;
+ const progress=evaluateMissionObjectives(ASHEN_FORD_MISSION,units);
+ host.innerHTML=ASHEN_FORD_MISSION.objectives.map((objective,index)=>{
+  const item=progress[index];
+  const detail=objective.kind==='eliminate-enemies'?`${item.current}/${item.target} defeated`:`${item.current}/${item.target} allies alive`;
+  return `<div class="objective ${item.complete?'complete':'pending'}"><span class="objective-mark">${item.complete?'✓':'○'}</span><span class="objective-copy"><strong>${objective.description}</strong><small>${detail}</small></span></div>`;
+ }).join('');
+}
 function updatePanel(){
+ updateMissionObjectives();
  if(!selected){unitEl.innerHTML='<p>Select a unit on the battlefield.</p>';return;}
  const terrainName=terrainAt(selected);
  const adjacentTarget=findAdjacentEnemyTarget(selected,units);
