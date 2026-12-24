@@ -5,6 +5,7 @@ import { findReachableTiles, findShortestPath, isReachableTile } from './game/pa
 import { findAdjacentEnemyTarget, isValidMeleeTarget } from './game/targeting';
 import { isValidMovementDestination } from './game/movement';
 import { createBattleSave, parseBattleSave } from './game/save';
+import { getBattleOutcome } from './game/outcome';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
@@ -67,6 +68,15 @@ function draw(){
   }
   if(u.hp>0){ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);}
  }
+ if(gameOver){
+  const outcome=getBattleOutcome(units);
+  ctx.save();ctx.fillStyle='rgba(10,15,22,.78)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.textAlign='center';ctx.fillStyle=outcome==='victory'?'#ffe0a0':'#ffb0a0';
+  ctx.font='bold 34px ui-sans-serif,system-ui';ctx.fillText(outcome==='victory'?'VICTORY':'DEFEAT',canvas.width/2,canvas.height/2-8);
+  ctx.fillStyle='#f3eee2';ctx.font='16px ui-sans-serif,system-ui';
+  ctx.fillText(outcome==='victory'?'The Ashen Ford is secured.':'Your squad has fallen.',canvas.width/2,canvas.height/2+24);
+  ctx.font='12px ui-sans-serif,system-ui';ctx.fillText('Restart mission to play again',canvas.width/2,canvas.height/2+52);ctx.restore();
+ }
 }
 function updatePanel(){
  if(!selected){unitEl.innerHTML='<p>Select a unit on the battlefield.</p>';return;}
@@ -101,7 +111,7 @@ function attack(targetOverride?:Unit){
  if(target.hp>0&&canCounterattack(target,attacker,distance(target,attacker),target.transients[0x26-NATIVE_TRANSIENT_START]>0,target.weaponReach)&&target.weaponReach===1){
   say(`${target.name} counterattacks!`);performStrike(target,attacker);
  }
- if(units.every(u=>u.team!=='enemy'||u.hp<=0)){gameOver=true;say('Victory! The Ashen Ford is secured.');}
+ if(getBattleOutcome(units)==='victory'){gameOver=true;say('Victory! The Ashen Ford is secured.');}
  if(attacker.hp<=0)say(`${attacker.name} falls.`);
  updatePanel();draw();
 }
@@ -182,10 +192,10 @@ function endTurn(){
    }
   }
  }
- if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
+ if(getBattleOutcome(units)==='defeat'){gameOver=true;say('Defeat. Your squad has fallen.');}
  for(const u of units)if(u.team==='ally'){u.moved=false;u.acted=false;}advanceNativePhase(2);
- if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
- if(units.every(u=>u.team!=='enemy'||u.hp<=0)){gameOver=true;say('Victory! The Ashen Ford is secured.');}
+ if(getBattleOutcome(units)==='defeat'){gameOver=true;say('Defeat. Your squad has fallen.');}
+ if(getBattleOutcome(units)==='victory'){gameOver=true;say('Victory! The Ashen Ford is secured.');}
  enemyPhase=false;document.querySelector('#turn')!.textContent='PLAYER PHASE';selected=null;updatePanel();draw();
 }
 document.querySelector('#end')!.addEventListener('click',endTurn);
