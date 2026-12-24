@@ -25,7 +25,8 @@ const units: Unit[] = [
  {name:'Ash Raider',team:'enemy',x:10,y:4,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:2,weaponParameter:20,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
  {name:'Cinder Mage',team:'enemy',x:8,y:6,hp:14,maxHp:14,ap:8,dp:1,hit:80,evasion:4,critClass:7,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]}
 ];
-let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;\nlet visualFrame = 0;
+let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;
+let visualFrame = 0;
 const distance=(a:Unit,b:Unit)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function say(s:string){const li=document.createElement('li');li.textContent=s;logEl.prepend(li);}
 function terrainAt(u:Unit){return terrain[u.y]?.[u.x] ?? 'plain';}
