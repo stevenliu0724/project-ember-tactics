@@ -1,3 +1,11 @@
+## 2026-12-24 — Ford shoreline detail pass
+
+- Added broken sand/stone edges and sparse reeds to walkable tiles adjacent to water, giving the river crossing a clearer natural boundary.
+- Shore decoration is spatially deterministic and presentation-only; water passability, movement range, terrain defense, and combat rules are unchanged.
+- GitHub Actions run `51602952922` passed the full tests, production build, and GitHub Pages deployment.
+- The deployed art now includes raised terrain bevels, class-specific sprite silhouettes, short action accents, ambient forest movement, firefly glints, and ford-bank details.
+- Next: improve landmark composition and add a clearer environmental focal point without sacrificing mobile readability.
+
 ## 2026-12-24 — Animated forest ambience
 
 - Added a subtle one-pixel canopy sway to forest tiles, phase-shifted by the animation frame.
