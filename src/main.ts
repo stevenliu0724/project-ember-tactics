@@ -1,7 +1,7 @@
 import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
 import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
-import { findReachableTiles, isReachableTile } from './game/pathfinding';
+import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[] };
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -94,7 +94,16 @@ function endTurn(){
   const target=units.filter(u=>u.hp>0&&u.team==='ally').sort((a,b)=>distance(a,e)-distance(b,e))[0];
   if(!target)break;const d=distance(target,e);
   if(d===1){performStrike(e,target);if(target.hp>0&&canCounterattack(target,e,d,target.transients[0x26-NATIVE_TRANSIENT_START]>0,target.weaponReach)&&target.weaponReach===1){say(`${target.name} counterattacks!`);performStrike(target,e);}}
-  else{const dx=Math.sign(target.x-e.x),dy=Math.sign(target.y-e.y);const nx=e.x+(Math.abs(target.x-e.x)>Math.abs(target.y-e.y)?dx:0),ny=e.y+(nx===e.x?dy:0);if(terrain[ny]?.[nx]!=='water'&&!units.some(u=>u.hp>0&&u.x===nx&&u.y===ny)){e.x=nx;e.y=ny;}}
+  else{
+   const passable=(x:number,y:number)=>terrain[y]?.[x]!=='water'&&!units.some(u=>u.hp>0&&u!==e&&u.x===x&&u.y===y);
+   const routes=units.filter(u=>u.hp>0&&u.team==='ally').map(ally=>({ally,path:findShortestPath(cols,rows,{x:e.x,y:e.y},p=>Math.abs(p.x-ally.x)+Math.abs(p.y-ally.y)===1,passable)})).filter(item=>item.path!==null) as Array<{ally:Unit;path:{x:number;y:number}[]}>;
+   routes.sort((a,b)=>a.path.length-b.path.length);
+   const route=routes[0]?.path;
+   if(route&&route.length>0){e.x=route[0].x;e.y=route[0].y;say(`${e.name} advances toward ${routes[0].ally.name}.`);
+    const victim=routes[0].ally;
+    if(victim.hp>0&&distance(e,victim)===1){performStrike(e,victim);if(victim.hp>0&&canCounterattack(victim,e,1,victim.transients[0x26-NATIVE_TRANSIENT_START]>0,victim.weaponReach)&&victim.weaponReach===1){say(`${victim.name} counterattacks!`);performStrike(victim,e);}}
+   }
+  }
  }
  if(!units.some(u=>u.team==='ally'&&u.hp>0)){gameOver=true;say('Defeat. Your squad has fallen.');}
  for(const u of units)if(u.team==='ally'){u.moved=false;u.acted=false;}advanceNativePhase(2);
