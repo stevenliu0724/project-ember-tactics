@@ -4,7 +4,7 @@ import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransie
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
-type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack'; visualActionUntil?: number };
+type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="end">End turn</button></div></header>
@@ -41,9 +41,15 @@ function draw(){
  for(const u of units.filter(u=>u.hp>0)){
   const role: SpriteRole = u.name.startsWith('Sol') ? 'vanguard' : u.name.startsWith('Ares') ? 'ranger' : u.name.startsWith('Yuni') ? 'adept' : u.name.startsWith('Cinder') ? 'mage' : 'raider';
   const action = u.visualActionUntil !== undefined && visualFrame < u.visualActionUntil ? (u.visualAction ?? 'idle') : 'idle';
-  drawUnitSprite(ctx,u.x*size+30,u.y*size+29,u.team,role,selected===u,visualFrame,action);
-  ctx.fillStyle='#101820';ctx.fillRect(u.x*size+8,u.y*size+52,44,6);
-  ctx.fillStyle='#7ed18a';ctx.fillRect(u.x*size+9,u.y*size+53,42*u.hp/u.maxHp,4);
+  let renderX = u.x, renderY = u.y;
+  if (u.visualMoveStart !== undefined && u.visualMoveEnd !== undefined && visualFrame < u.visualMoveEnd) {
+    const progress = Math.max(0, Math.min(1, (visualFrame - u.visualMoveStart) / (u.visualMoveEnd - u.visualMoveStart)));
+    renderX = (u.visualMoveFromX ?? u.x) + (u.x - (u.visualMoveFromX ?? u.x)) * progress;
+    renderY = (u.visualMoveFromY ?? u.y) + (u.y - (u.visualMoveFromY ?? u.y)) * progress;
+  }
+  drawUnitSprite(ctx,renderX*size+30,renderY*size+29,u.team,role,selected===u,visualFrame,action);
+  ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);
+  ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);
  }
 }
 function updatePanel(){
@@ -88,7 +94,7 @@ canvas.addEventListener('click',e=>{
  if(clicked?.team==='ally'){selected=clicked;updatePanel();draw();return;}
  if(!selected||selected.moved||terrain[y]?.[x]==='water'||units.some(u=>u.hp>0&&u.x===x&&u.y===y))return;
  if(!isReachableTile(movementRange(selected),{x,y}))return;
- selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
+ selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 function endTurn(){
  if(gameOver)return;advanceNativePhase(1);enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';advanceNativePhase(0);
@@ -118,7 +124,7 @@ document.querySelector('#reset')!.addEventListener('click',()=>location.reload()
 document.querySelector('#mode')!.addEventListener('click',()=>{modern=!modern;document.querySelector('#mode')!.textContent=modern?'Modern mode':'Classic mode';say(`Switched to ${modern?'Modern':'Classic'} presentation.`);});
 updatePanel();draw();
 function visualAnimationLoop() {
-  visualFrame = (visualFrame + 1) % 240;
+  visualFrame += 1;
   draw();
   window.requestAnimationFrame(visualAnimationLoop);
 }
