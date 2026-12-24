@@ -1,3 +1,11 @@
+## 2026-12-24 — Class silhouette distinction and enhanced-art pass
+
+- Added a compact kite shield to the Vanguard and a heavier, chipped cleaver profile to the Raider so the frontline roles read differently at phone scale.
+- Reworked the Mage head silhouette into a pointed hood with a bright clasp, separating it visually from the Adept's open hair and brow band.
+- The enhanced battlefield-art pass now combines raised terrain bevels, shoreline dressing, a broken ford monument, ambient forest motion, firefly glints, movement dust, and more distinct class equipment.
+- GitHub Actions run `51604000819` passed the full test suite, production build, and GitHub Pages deployment.
+- This milestone is an improved procedural pixel-art presentation; final hand-pixelled sprite sheets and a broader campaign art set remain future work.
+
 ## 2026-12-24 — Ford landmark and movement feedback
 
 - Added a non-blocking, layered stone monument at the ford with bevelled foundation stones, fractured uprights, a broken lintel, moss, and a subtle animated sigil.
