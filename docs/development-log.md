@@ -1,3 +1,11 @@
+## 2026-12-24 — Centralized tactical movement validation
+
+- Added a shared movement guard that rechecks unit team, HP, movement availability, occupancy, and the reachable-tile set at the input boundary.
+- Replaced the canvas click handler's scattered movement checks with the shared rule, preventing defeated units from being moved and keeping occupied/out-of-range destinations rejected.
+- Added regression tests for valid moves, defeated/enemy/already-moved units, occupied tiles, and out-of-range destinations.
+- Source commits: `2b62d03` (movement rules), `805a3d7` (tests), `12af6d5` (battlefield integration).
+- Validation: GitHub Actions run `51557246250` passed `npm install`, `npm test`, `npm run build`, Pages artifact upload, and deployment. Build job `159343390334` and deploy job `159343649533` both succeeded.
+
 ## 2026-12-24 — Tested melee targeting and direct attack interaction
 
 - Added a reusable target-selection module that finds living adjacent enemies and revalidates manually selected targets before attacks.
