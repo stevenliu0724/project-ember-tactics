@@ -2,7 +2,7 @@ import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
 import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
-import { findAdjacentEnemyTarget, isValidMeleeTarget } from './game/targeting';
+import { findEnemyTarget, isValidAttackTarget } from './game/targeting';
 import { isValidMovementDestination } from './game/movement';
 import { createBattleSave, parseBattleSave } from './game/save';
 import { getBattleOutcome } from './game/outcome';
@@ -24,11 +24,11 @@ const cols=12, rows=8, size=60;
 const terrain: TerrainKind[][] = Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x):TerrainKind => (x===5 && y>1 && y<7) ? 'water' : ((x*7+y*3)%13===0 ? 'forest':'plain')));
 const units: Unit[] = [
  {name:'Sol · Vanguard',team:'ally',x:1,y:2,hp:28,maxHp:28,ap:9,dp:5,hit:82,evasion:8,critClass:0,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
- {name:'Ares · Ranger',team:'ally',x:1,y:4,hp:22,maxHp:22,ap:7,dp:3,hit:88,evasion:12,critClass:1,weaponEffect:3,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
- {name:'Yuni · Adept',team:'ally',x:2,y:3,hp:18,maxHp:18,ap:8,dp:2,hit:84,evasion:6,critClass:2,weaponEffect:4,weaponParameter:8,weaponReach:1,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
+ {name:'Ares · Ranger',team:'ally',x:1,y:4,hp:22,maxHp:22,ap:7,dp:3,hit:88,evasion:12,critClass:1,weaponEffect:3,weaponReach:3,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
+ {name:'Yuni · Adept',team:'ally',x:2,y:3,hp:18,maxHp:18,ap:8,dp:2,hit:84,evasion:6,critClass:2,weaponEffect:4,weaponParameter:8,weaponReach:2,recordByte5:0,recordByte6:2,transients:[0,0,0,0,0,0]},
  {name:'Ash Raider',team:'enemy',x:9,y:2,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
  {name:'Ash Raider',team:'enemy',x:10,y:4,hp:17,maxHp:17,ap:6,dp:3,hit:75,evasion:5,critClass:0,weaponEffect:2,weaponParameter:20,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]},
- {name:'Cinder Mage',team:'enemy',x:8,y:6,hp:14,maxHp:14,ap:8,dp:1,hit:80,evasion:4,critClass:7,weaponEffect:0,weaponReach:1,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]}
+ {name:'Cinder Mage',team:'enemy',x:8,y:6,hp:14,maxHp:14,ap:8,dp:1,hit:80,evasion:4,critClass:7,weaponEffect:0,weaponReach:3,recordByte5:0,recordByte6:0,transients:[0,0,0,0,0,0]}
 ];
 let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;
 let visualFrame = 0;
@@ -105,7 +105,7 @@ function draw(){
     renderY = (u.visualMoveFromY ?? u.y) + (u.y - (u.visualMoveFromY ?? u.y)) * progress;
   }
   drawUnitSprite(ctx,renderX*size+30,renderY*size+29,u.team,role,selected===u,visualFrame,action);
-  if(u.hp>0 && selected && selected.team==='ally' && u.team==='enemy' && !selected.acted && distance(selected,u)===1){
+  if(u.hp>0 && selected && selected.team==='ally' && u.team==='enemy' && !selected.acted && distance(selected,u)<=selected.weaponReach){
    ctx.save();ctx.strokeStyle='#ffd978';ctx.lineWidth=3;ctx.setLineDash([5,3]);ctx.strokeRect(u.x*size+5,u.y*size+5,size-10,size-10);ctx.restore();
   }
   if(u.hp>0){ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);}
@@ -146,9 +146,9 @@ function updatePanel(){
  updateMissionObjectives();
  if(!selected){unitEl.innerHTML='<p>Select a unit on the battlefield.</p>';return;}
  const terrainName=terrainAt(selected);
- const adjacentTarget=findAdjacentEnemyTarget(selected,units);
+ const adjacentTarget=findEnemyTarget(selected,units,selected.weaponReach);
  const role: SpriteRole = selected.name.startsWith('Sol') ? 'vanguard' : selected.name.startsWith('Ares') ? 'ranger' : selected.name.startsWith('Yuni') ? 'adept' : selected.name.startsWith('Cinder') ? 'mage' : 'raider';
- unitEl.innerHTML=`<div class="unit-identity"><canvas id="portrait" width="64" height="64" aria-label="Portrait of ${selected.name}"></canvas><div><h2>${selected.name}</h2><p class="unit-role">${role.toUpperCase()} · ${selected.team.toUpperCase()}</p><p>HP: ${selected.hp}/${selected.maxHp}</p></div></div><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${selected.transients.some(v=>v>0)?selected.transients.map((v,i)=>v?`+0x${(NATIVE_TRANSIENT_START+i).toString(16)}: ${v}`:null).filter(Boolean).join(' · '):'None'}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><p>Weapon reach: ${selected.weaponReach} · Adjacent target: ${adjacentTarget?.name ?? 'None'}</p><button id="attack" ${selected.acted||!adjacentTarget?'disabled':''}>${adjacentTarget?`Attack ${adjacentTarget.name}`:'No enemy in range'}</button>`;
+ unitEl.innerHTML=`<div class="unit-identity"><canvas id="portrait" width="64" height="64" aria-label="Portrait of ${selected.name}"></canvas><div><h2>${selected.name}</h2><p class="unit-role">${role.toUpperCase()} · ${selected.team.toUpperCase()}</p><p>HP: ${selected.hp}/${selected.maxHp}</p></div></div><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${selected.transients.some(v=>v>0)?selected.transients.map((v,i)=>v?`+0x${(NATIVE_TRANSIENT_START+i).toString(16)}: ${v}`:null).filter(Boolean).join(' · '):'None'}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><p>Weapon reach: ${selected.weaponReach} · Target in range: ${adjacentTarget?.name ?? 'None'}</p><button id="attack" ${selected.acted||!adjacentTarget?'disabled':''}>${adjacentTarget?`Attack ${adjacentTarget.name}`:'No enemy in range'}</button>`;
  const portrait=document.querySelector<HTMLCanvasElement>('#portrait');
  const portraitCtx=portrait?.getContext('2d');
  if(portraitCtx){portraitCtx.clearRect(0,0,64,64);portraitCtx.save();portraitCtx.scale(1.35,1.35);drawUnitSprite(portraitCtx,24,25,selected.team,role,true,visualFrame,'idle');portraitCtx.restore();}
@@ -178,7 +178,7 @@ function advanceNativePhase(selector:number){
 function attack(targetOverride?:Unit){
  if(!selected||selected.acted||enemyPhase)return;
  const attacker=selected;
- const target=targetOverride&&isValidMeleeTarget(attacker,targetOverride)?targetOverride:findAdjacentEnemyTarget(attacker,units);
+ const target=targetOverride&&isValidAttackTarget(attacker,targetOverride,attacker.weaponReach)?targetOverride:findEnemyTarget(attacker,units,attacker.weaponReach);
  if(!target){say('No enemy in melee range.');return;}
  attacker.acted=true;performStrike(attacker,target);
  if(target.hp>0&&canCounterattack(target,attacker,distance(target,attacker),target.transients[0x26-NATIVE_TRANSIENT_START]>0,target.weaponReach)&&target.weaponReach===1){
@@ -207,7 +207,7 @@ canvas.addEventListener('click',e=>{
  if(clicked?.team==='ally'){selected=clicked;hoveredTile=null;updatePanel();draw();return;}
  if(clicked?.team==='enemy'){
   if(!selected){say('Select an allied unit before choosing a target.');return;}
-  if(distance(selected,clicked)!==1){say(`${clicked.name} is outside melee range.`);return;}
+  if(distance(selected,clicked)>selected.weaponReach){say(`${clicked.name} is outside weapon range.`);return;}
   attack(clicked);return;
  }
  if(!selected)return;
@@ -253,15 +253,15 @@ function endTurn(){
  for(const e of units.filter(u=>u.hp>0&&u.team==='enemy')){
   const target=units.filter(u=>u.hp>0&&u.team==='ally').sort((a,b)=>distance(a,e)-distance(b,e))[0];
   if(!target)break;const d=distance(target,e);
-  if(d===1){performStrike(e,target);if(target.hp>0&&canCounterattack(target,e,d,target.transients[0x26-NATIVE_TRANSIENT_START]>0,target.weaponReach)&&target.weaponReach===1){say(`${target.name} counterattacks!`);performStrike(target,e);}}
+  if(d<=e.weaponReach){performStrike(e,target);if(target.hp>0&&canCounterattack(target,e,d,target.transients[0x26-NATIVE_TRANSIENT_START]>0,target.weaponReach)&&target.weaponReach===1){say(`${target.name} counterattacks!`);performStrike(target,e);}}
   else{
    const passable=(x:number,y:number)=>terrain[y]?.[x]!=='water'&&!units.some(u=>u.hp>0&&u!==e&&u.x===x&&u.y===y);
-   const routes=units.filter(u=>u.hp>0&&u.team==='ally').map(ally=>({ally,path:findShortestPath(cols,rows,{x:e.x,y:e.y},p=>Math.abs(p.x-ally.x)+Math.abs(p.y-ally.y)===1,passable)})).filter(item=>item.path!==null) as Array<{ally:Unit;path:{x:number;y:number}[]}>;
+   const routes=units.filter(u=>u.hp>0&&u.team==='ally').map(ally=>({ally,path:findShortestPath(cols,rows,{x:e.x,y:e.y},p=>Math.abs(p.x-ally.x)+Math.abs(p.y-ally.y)<=e.weaponReach&&Math.abs(p.x-ally.x)+Math.abs(p.y-ally.y)>=1,passable)})).filter(item=>item.path!==null) as Array<{ally:Unit;path:{x:number;y:number}[]}>;
    routes.sort((a,b)=>a.path.length-b.path.length);
    const route=routes[0]?.path;
    if(route&&route.length>0){e.x=route[0].x;e.y=route[0].y;say(`${e.name} advances toward ${routes[0].ally.name}.`);
     const victim=routes[0].ally;
-    if(victim.hp>0&&distance(e,victim)===1){performStrike(e,victim);if(victim.hp>0&&canCounterattack(victim,e,1,victim.transients[0x26-NATIVE_TRANSIENT_START]>0,victim.weaponReach)&&victim.weaponReach===1){say(`${victim.name} counterattacks!`);performStrike(victim,e);}}
+    if(victim.hp>0&&distance(e,victim)<=e.weaponReach){performStrike(e,victim);if(victim.hp>0&&canCounterattack(victim,e,distance(e,victim),victim.transients[0x26-NATIVE_TRANSIENT_START]>0,victim.weaponReach)&&victim.weaponReach===1){say(`${victim.name} counterattacks!`);performStrike(victim,e);}}
    }
   }
  }
