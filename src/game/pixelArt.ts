@@ -1,0 +1,89 @@
+export type SpriteTeam = 'ally' | 'enemy';
+export type SpriteRole = 'vanguard' | 'ranger' | 'adept' | 'raider' | 'mage';
+
+type RGB = string;
+const PALETTES: Record<SpriteRole, { cloth: RGB; light: RGB; dark: RGB; hair: RGB; metal: RGB; accent: RGB }> = {
+  vanguard: { cloth: '#2457a6', light: '#5794e8', dark: '#172c55', hair: '#24416f', metal: '#c9d6df', accent: '#e9bd63' },
+  ranger: { cloth: '#356b4b', light: '#78ad68', dark: '#1b3b31', hair: '#513a2d', metal: '#b9c8a9', accent: '#d9b66a' },
+  adept: { cloth: '#65418d', light: '#a67bd0', dark: '#38264f', hair: '#e2d7ed', metal: '#c8d3e5', accent: '#e8c76e' },
+  raider: { cloth: '#963f36', light: '#d76b4e', dark: '#4c292e', hair: '#382b2a', metal: '#b8a99a', accent: '#d5a24e' },
+  mage: { cloth: '#4b3c83', light: '#8272c4', dark: '#282447', hair: '#d5d9e8', metal: '#b9c7df', accent: '#75d5d0' }
+};
+
+function pixel(ctx: CanvasRenderingContext2D, x: number, y: number, color: string, scale: number) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x * scale), Math.round(y * scale), scale, scale);
+}
+
+/** Draws a compact 16-bit-inspired unit sprite on a transparent canvas. */
+export function drawUnitSprite(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  team: SpriteTeam,
+  role: SpriteRole,
+  selected = false
+) {
+  const p = PALETTES[role];
+  const s = 2;
+  const left = Math.round(centerX - 16);
+  const top = Math.round(centerY - 21);
+  ctx.save();
+  ctx.translate(left, top);
+
+  // Soft ground shadow and selection marker.
+  ctx.fillStyle = '#10182088';
+  ctx.fillRect(5 * s, 36 * s, 22 * s, 3 * s);
+  if (selected) {
+    ctx.strokeStyle = '#fff0ad';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(2 * s, 3 * s, 28 * s, 36 * s);
+    ctx.fillStyle = '#fff0ad';
+    ctx.fillRect(14 * s, 0, 4 * s, 3 * s);
+  }
+
+  // Team tint is deliberately limited to the shoulder/hood accent.
+  const teamColor = team === 'ally' ? '#5da9ff' : '#ed725c';
+  const pixels: Array<[number, number, string]> = [
+    // Boots and legs
+    [9,29,p.dark],[10,29,p.dark],[11,29,p.cloth],[12,29,p.cloth],[18,29,p.cloth],[19,29,p.cloth],[20,29,p.dark],
+    [8,31,'#292d39'],[9,31,'#292d39'],[10,31,p.dark],[11,31,p.dark],[19,31,p.dark],[20,31,'#292d39'],[21,31,'#292d39'],
+    [8,32,'#171d2b'],[9,32,'#171d2b'],[10,32,'#171d2b'],[20,32,'#171d2b'],[21,32,'#171d2b'],[22,32,'#171d2b'],
+    // Body silhouette
+    [10,17,p.dark],[11,16,p.dark],[12,16,p.cloth],[13,16,p.cloth],[14,17,p.light],[15,17,p.cloth],[16,17,p.cloth],[17,16,p.cloth],[18,16,p.dark],
+    [9,19,p.dark],[10,19,p.cloth],[11,19,p.light],[12,19,p.cloth],[13,19,p.cloth],[14,19,p.cloth],[15,19,p.cloth],[16,19,p.light],[17,19,p.cloth],[18,19,p.dark],[19,19,p.dark],
+    [9,21,p.dark],[10,21,p.cloth],[11,21,p.cloth],[12,21,p.light],[13,21,p.cloth],[14,21,p.cloth],[15,21,p.cloth],[16,21,p.cloth],[17,21,p.light],[18,21,p.cloth],[19,21,p.dark],
+    [10,23,p.dark],[11,23,p.cloth],[12,23,p.cloth],[13,23,p.cloth],[14,23,p.accent],[15,23,p.accent],[16,23,p.cloth],[17,23,p.cloth],[18,23,p.dark],
+    [11,25,p.dark],[12,25,p.cloth],[13,25,p.dark],[14,25,p.dark],[15,25,p.dark],[16,25,p.dark],[17,25,p.cloth],
+    // Head and hair
+    [11,7,p.hair],[12,6,p.hair],[13,6,p.hair],[14,6,p.hair],[15,6,p.hair],[16,7,p.hair],
+    [10,9,p.hair],[11,8,p.light],[12,8,'#efc6a2'],[13,8,'#efc6a2'],[14,8,'#efc6a2'],[15,8,'#efc6a2'],[16,8,p.light],[17,9,p.hair],
+    [10,10,p.hair],[11,10,'#efc6a2'],[12,10,'#efc6a2'],[13,10,'#efc6a2'],[14,10,'#efc6a2'],[15,10,'#efc6a2'],[16,10,'#efc6a2'],[17,10,p.hair],
+    [11,12,p.hair],[12,12,'#efc6a2'],[13,12,'#efc6a2'],[14,12,'#efc6a2'],[15,12,'#efc6a2'],[16,12,p.hair],
+    [12,11,'#273047'],[15,11,'#273047'],
+    [12,14,p.dark],[13,14,p.dark],[14,14,p.dark],[15,14,p.dark],
+    // Arms
+    [8,18,p.dark],[8,19,p.cloth],[8,20,p.cloth],[9,21,p.dark],
+    [19,18,p.dark],[20,19,p.cloth],[20,20,p.cloth],[19,21,p.dark]
+  ];
+  for (const [x, y, color] of pixels) pixel(ctx, x, y, color, s);
+
+  // Class-specific readable equipment.
+  if (role === 'vanguard' || role === 'raider') {
+    for (let y = 12; y <= 27; y++) pixel(ctx, 23, y, p.metal, s);
+    pixel(ctx,22,12,p.metal,s); pixel(ctx,24,12,p.metal,s);
+    pixel(ctx,22,28,p.dark,s); pixel(ctx,24,28,p.dark,s);
+  } else if (role === 'ranger') {
+    for (let y = 14; y <= 27; y++) pixel(ctx, 23, y, p.accent, s);
+    pixel(ctx,22,14,p.accent,s); pixel(ctx,24,14,p.accent,s);
+    pixel(ctx,22,27,p.accent,s); pixel(ctx,24,27,p.accent,s);
+    pixel(ctx,25,18,'#e9d8a4',s); pixel(ctx,25,22,'#e9d8a4',s);
+  } else {
+    for (let y = 13; y <= 27; y += 2) pixel(ctx, 23, y, p.accent, s);
+    pixel(ctx,22,12,p.metal,s); pixel(ctx,23,11,p.metal,s); pixel(ctx,24,12,p.metal,s);
+    pixel(ctx,23,10,teamColor,s);
+  }
+  // Small faction marker on the chest.
+  pixel(ctx,14,20,teamColor,s);
+  ctx.restore();
+}
