@@ -1,3 +1,11 @@
+## 2026-12-24 — Tested melee targeting and direct attack interaction
+
+- Added a reusable target-selection module that finds living adjacent enemies and revalidates manually selected targets before attacks.
+- Added regression tests for adjacency, defeated units, non-adjacent enemies, and invalid attacker/target teams.
+- Connected direct battlefield enemy taps and the unit panel to the same tested targeting rules.
+- Adjacent enemies are highlighted when an allied unit is selected; the panel identifies the target and disables attacks when no valid target exists.
+- Validation: awaiting the current GitHub Actions run.
+
 ## 2026-12-24 — Direct enemy targeting and attack feedback
 
 - Players can now tap an adjacent enemy on the battlefield to attack it directly, instead of being forced to use the side-panel button.
