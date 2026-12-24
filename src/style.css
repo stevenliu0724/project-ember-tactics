@@ -27,3 +27,30 @@ footer{letter-spacing:.05em}
 .unit-identity h2{margin:0 0 3px}
 .unit-identity p{margin:2px 0}
 .unit-role{font-size:10px;letter-spacing:.12em;color:#e8b45c;font-weight:800}
+
+
+/* Raised-board presentation: warm frame, layered bevel and atmospheric battlefield lighting. */
+.battle canvas{
+  background:#172b32;
+  border:4px solid #b79a68;
+  border-radius:3px;
+  box-shadow:
+    0 0 0 2px #101923,
+    0 0 0 5px #594a36,
+    inset 0 0 0 2px #e0c58b,
+    0 18px 34px #0009;
+  image-rendering:pixelated;
+}
+.battle{position:relative;overflow:hidden}
+.mission{position:relative}
+.mission:after{
+  content:"";
+  position:absolute;right:2px;bottom:0;width:34%;height:1px;
+  background:linear-gradient(90deg,transparent,#d5ae6b,transparent);
+}
+#unit{box-shadow:inset 0 1px #ffffff0a,0 5px 16px #0002}
+#unit button{box-shadow:0 2px 0 #80531e,0 5px 12px #0004}
+#unit button:active{transform:translateY(1px);box-shadow:0 1px 0 #80531e}
+@media(max-width:760px){
+  .battle canvas{border-width:3px;box-shadow:0 0 0 2px #101923,0 10px 20px #0008}
+}
