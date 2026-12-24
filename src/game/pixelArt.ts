@@ -25,9 +25,9 @@ export function drawUnitSprite(
   selected = false
 ) {
   const p = PALETTES[role];
-  const s = 2;
-  const left = Math.round(centerX - 16);
-  const top = Math.round(centerY - 21);
+  const s = 1;
+  const left = Math.round(centerX - 13);
+  const top = Math.round(centerY - 18);
   ctx.save();
   ctx.translate(left, top);
 
