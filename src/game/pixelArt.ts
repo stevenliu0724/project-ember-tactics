@@ -85,9 +85,19 @@ function drawBody(ctx:CanvasRenderingContext2D,p:Palette,role:SpriteRole,team:Sp
 function drawEquipment(ctx:CanvasRenderingContext2D,p:Palette,role:SpriteRole,frame:number,action:string){
   const swing=action==='attack'?(frame%12<4?0:frame%12<8?3:1):0;
   if(role==='vanguard'||role==='raider'){
-    // Broad, bright blade with a cross guard and wrapped grip.
-    line(ctx,25,28,29+swing,9,p.dark,4);line(ctx,25,27,29+swing,9,p.metal,2);
-    line(ctx,26,25,30+swing,8,p.light,1);line(ctx,22,27,28,29,p.accent,2);rect(ctx,23,29,2,3,p.leather);
+    // Vanguard steel is clean and broad; the raider's cleaver is heavier and chipped.
+    if(role==='vanguard'){
+      line(ctx,25,28,29+swing,9,p.dark,4);line(ctx,25,27,29+swing,9,p.metal,2);
+      line(ctx,26,25,30+swing,8,p.light,1);
+      // A compact kite shield gives the front-line class a clear left-side silhouette.
+      rect(ctx,3,18,8,13,p.dark);rect(ctx,4,19,6,10,p.metal);rect(ctx,5,20,4,8,p.cloth);
+      rect(ctx,6,22,2,4,p.accent);line(ctx,5,20,9,28,p.trim,1);
+    }else{
+      line(ctx,25,28,29+swing,9,p.dark,6);line(ctx,25,27,29+swing,9,p.metal,3);
+      line(ctx,27,25,30+swing,8,p.light,1);rect(ctx,26,13,4,5,p.accent);
+      rect(ctx,23,28,4,3,p.leather);
+    }
+    line(ctx,22,27,28,29,p.accent,2);rect(ctx,23,29,2,3,p.leather);
     if(action==='attack'&&frame%12<8){
       ctx.save();ctx.globalAlpha=frame%12<4?.78:.42;
       line(ctx,27,7,32,13,p.trim,2);line(ctx,30,10,34,17,p.light,1);ctx.restore();
