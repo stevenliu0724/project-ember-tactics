@@ -20,7 +20,17 @@ function drawHead(ctx:CanvasRenderingContext2D,p:Palette,role:SpriteRole,frame:n
   rect(ctx,12,4,9,9,p.skin);outline(ctx,12,4,9,9,p.dark);
   rect(ctx,12,3,9,3,p.hair);rect(ctx,11,5,2,5,p.hair);rect(ctx,20,5,2,4,p.hair);
   if(role==='ranger'){rect(ctx,12,2,10,2,p.hair);rect(ctx,10,4,3,2,p.hair);rect(ctx,19,6,3,3,p.hair);}
-  if(role==='adept'||role==='mage'){rect(ctx,11,4,2,7,p.hair);rect(ctx,20,4,2,7,p.hair);rect(ctx,13,2,7,2,p.hair);}
+  if(role==='adept'){
+    // Loose pale side locks and a simple brow band keep the scholar silhouette open.
+    rect(ctx,11,4,2,7,p.hair);rect(ctx,20,4,2,7,p.hair);rect(ctx,13,2,7,2,p.hair);
+    rect(ctx,12,3,10,1,p.trim);
+  }
+  if(role==='mage'){
+    // A pointed indigo hood and bright clasp distinguish the battle mage from the adept.
+    rect(ctx,11,4,2,7,p.dark);rect(ctx,20,4,2,7,p.dark);
+    rect(ctx,12,2,9,3,p.cloth);rect(ctx,14,0,5,3,p.dark);rect(ctx,15,1,3,2,p.trim);
+    rect(ctx,13,4,8,1,p.accent);rect(ctx,15,5,3,2,p.light);
+  }
   if(role==='raider'){rect(ctx,12,2,8,2,p.hair);rect(ctx,20,5,2,5,p.hair);}
   if(role==='vanguard'){rect(ctx,11,4,11,3,p.metal);rect(ctx,12,3,9,1,p.light);rect(ctx,12,7,2,3,p.hair);}
   rect(ctx,14,8,1,1,'#332b35');rect(ctx,18,8,1,1,'#332b35');rect(ctx,15,11,3,1,'#b77970');
