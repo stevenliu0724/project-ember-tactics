@@ -20,3 +20,10 @@ aside h3{padding-bottom:7px;border-bottom:1px solid #3d4c60}
 #log li{padding:3px 0;border-bottom:1px solid #ffffff0d}
 footer{letter-spacing:.05em}
 @media(max-width:760px){.battle,aside{padding:12px}.mission h2{font-size:19px}.legend{gap:6px}.legend span{font-size:10px}}
+
+
+.unit-identity{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #3d4d61}
+#portrait{width:64px;height:64px;flex:0 0 64px;image-rendering:pixelated;background:radial-gradient(circle at 50% 45%,#40546b,#172331 72%);border:1px solid #a88b5d;border-radius:6px}
+.unit-identity h2{margin:0 0 3px}
+.unit-identity p{margin:2px 0}
+.unit-role{font-size:10px;letter-spacing:.12em;color:#e8b45c;font-weight:800}
