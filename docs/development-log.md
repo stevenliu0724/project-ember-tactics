@@ -1,3 +1,11 @@
+## 2026-12-24 — Deterministic gameplay regression tests
+
+- Added Vitest coverage for normal and critical physical damage, status procs on misses, and counterattack eligibility.
+- Added pathfinding tests for movement budgets, blocked-tile routing, and unreachable goals.
+- Added native transient tests for poison-before-decrement ordering, raw-selector isolation, global inactive cleanup, and malformed transient records.
+- Test files: `src/game/combat.test.ts`, `src/game/pathfinding.test.ts`, `src/game/nativeTransient.test.ts`.
+- Validation: test cases were checked against the current rule implementations, but execution is not yet confirmed. GitHub Actions returned no run for the latest push; local clone/build was unavailable because this environment could not resolve github.com. Do not treat these tests as passing until CI reports success.
+
 ## 2026-12-24 — Real Classic / Modern presentation toggle
 
 - Replaced the label-only mode switch with an actual canvas presentation change.
