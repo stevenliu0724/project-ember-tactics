@@ -12,7 +12,7 @@ describe("native physical attack candidate generation",()=>{
     const seen:number[]=[];
     const candidates=buildNativePhysicalAttackCandidates({
       width:3,height:2,records,count:3,actorIndex:0,selector:0,movementBudget:1,
-      geometry:{targetMode:0x10,targetInnerMark:0,targetCode:0},
+      geometry:{targetMode:0x12,targetInnerMark:0,targetCode:0},
       movementFlags:new Uint8Array(6),targetFlags:new Uint8Array(6),
       terrainMoveCodes:new Uint8Array(6),costRow:new Uint8Array(20).fill(1),
       resolveScoreInput:c=>{seen.push(c.targetIndex);return {actorWord48:4,actorWord4A:0,targetWord48:0,targetWord4A:0,targetWord40:0,targetByte8:1,helper1DEBEResult:0};}
