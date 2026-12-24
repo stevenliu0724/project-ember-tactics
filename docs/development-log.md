@@ -1,3 +1,11 @@
+## 2026-12-24 — Native physical-AI destination search
+
+- Ported the verified raw-record destination stage: opposite-selector units mark blocked centres (0x40) and terminal adjacent cells (0x80); terrain movement codes index the caller's 20-byte cost row.
+- Preserved right/left/down/up recursive search, signed-byte remaining-budget comparison, post-search same-selector occupancy removal, and final row-major output order.
+- Requires a complete 0x50-byte raw roster and caller-owned live flags/terrain/cost provenance; does not infer these from normalized units or connect to live enemy turns.
+- Added regression tests for terrain costs, terminal adjacency, occupancy filtering, raw flags and malformed inputs.
+- Reference: wicanr2/fd2_re, remake/internal/battle/native_ai_destination.go and native_command_target.go.
+
 ## 2026-12-24 — Ordered physical-AI candidate bridge
 
 - Added a typed bridge that materializes destination/target pairs in caller-supplied order and resolves each pair's raw scoring inputs.
