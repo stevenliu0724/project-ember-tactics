@@ -1,3 +1,11 @@
+## 2026-12-24 — Action-linked sprite poses
+
+- Added a walk pose with alternating vertical movement and an attack pose with a short slash effect.
+- Connected movement and strike events to temporary visual action states in the battlefield renderer.
+- Visual states expire from the animation frame counter and do not change gameplay state or combat calculations.
+- Commits: `746a3ff` (sprite poses), `e93e4b3` (battle integration).
+- Validation: inspected the committed source for action-state wiring. GitHub Actions has not returned a run for this commit; TypeScript build and deployment remain unverified.
+
 ## 2026-12-24 — First ambient animation pass
 
 - Added a lightweight requestAnimationFrame canvas loop.
