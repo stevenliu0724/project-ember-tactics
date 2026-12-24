@@ -49,3 +49,30 @@ export function findReachableTiles(
 export function isReachableTile(tiles: ReachableTile[], point: GridPoint): boolean {
   return tiles.some(tile => tile.x === point.x && tile.y === point.y);
 }
+
+/** Returns the shortest path to a goal; excludes start and includes goal. */
+export function findShortestPath(width: number, height: number, start: GridPoint,
+  isGoal: (point: GridPoint) => boolean, isPassable: (x: number, y: number) => boolean): GridPoint[] | null {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0) throw new Error("Grid dimensions must be positive integers");
+  if (start.x < 0 || start.y < 0 || start.x >= width || start.y >= height) throw new Error("Starting point is outside the grid");
+  const key = (p: GridPoint) => `${p.x},${p.y}`;
+  const queue: GridPoint[] = [{ ...start }];
+  const visited = new Set<string>([key(start)]);
+  const parent = new Map<string, string>();
+  const pointByKey = new Map<string, GridPoint>([[key(start), { ...start }]]);
+  const directions: GridPoint[] = [{x:0,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:0}];
+  let goal: GridPoint | null = isGoal(start) ? { ...start } : null;
+  for (let head=0; head<queue.length && !goal; head++) {
+    const current=queue[head];
+    for (const d of directions) {
+      const next={x:current.x+d.x,y:current.y+d.y}, k=key(next);
+      if(next.x<0||next.y<0||next.x>=width||next.y>=height||visited.has(k)||!isPassable(next.x,next.y)) continue;
+      visited.add(k); parent.set(k,key(current)); pointByKey.set(k,next); queue.push(next);
+      if(isGoal(next)){goal=next;break;}
+    }
+  }
+  if(!goal) return null;
+  const route: GridPoint[]=[]; let cursor=key(goal);
+  while(cursor!==key(start)){route.push(pointByKey.get(cursor)!);cursor=parent.get(cursor)!;}
+  return route.reverse();
+}
