@@ -71,8 +71,8 @@ function draw(){
  for(const tile of tiles){
   const {x,y}=tile,t=terrain[y][x],p=projectTile(x,y);
   drawIsometricTerrainTile(ctx,p.x,p.y,ISO_HALF_W,ISO_HALF_H,t,visualFrame);
-  if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y}))tileDiamond(x,y,'rgba(246,190,76,.27)');
  }
+ if(selected&&selected.team==='ally'&&!selected.moved){for(const tile of tiles)if(isReachableTile(reachable,tile))tileDiamond(tile.x,tile.y,'rgba(246,190,76,.27)');}
  // The ruined ford marker sits on the raised tile surface as a non-blocking landmark.
  const ruin=projectTile(6,1);drawFordRuin(ctx,ruin.x-30,ruin.y-42,60,visualFrame);
  if(selected&&!selected.moved&&hoveredTile&&isReachableTile(reachable,hoveredTile)){
