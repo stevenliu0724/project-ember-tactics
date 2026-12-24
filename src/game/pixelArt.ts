@@ -163,18 +163,18 @@ export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,s
   ctx.save();
   // The dark lower and right faces make each square read as a raised terrain slab.
   const base=kind==='water'?'#163b53':kind==='forest'?'#243d2d':'#394a32';
-  polygon([[x+2,y+3],[x+size-3,y+3],[x+size-1,y+size-7],[x+size-5,y+size-2],[x+4,y+size-2],[x+1,y+size-6]],'#101a22');
-  polygon([[x+size-4,y+4],[x+size-1,y+7],[x+size-1,y+size-7],[x+size-5,y+size-2]],kind==='water'?'#102e43':'#1b2c25');
-  polygon([[x+2,y+size-7],[x+size-5,y+size-2],[x+4,y+size-2],[x+1,y+size-6]],kind==='water'?'#24536a':'#34472f');
+  polygon([[x+2,y+3],[x+size-3,y+3],[x+size-1,y+size-12],[x+size-5,y+size-2],[x+4,y+size-2],[x+1,y+size-11]],'#101a22');
+  polygon([[x+size-4,y+4],[x+size-1,y+7],[x+size-1,y+size-12],[x+size-5,y+size-2]],kind==='water'?'#102e43':'#1b2c25');
+  polygon([[x+2,y+size-12],[x+size-5,y+size-2],[x+4,y+size-2],[x+1,y+size-11]],kind==='water'?'#24536a':'#34472f');
   const top=ctx.createLinearGradient(x,y,x+size,y+size);
   if(kind==='water'){top.addColorStop(0,'#397b91');top.addColorStop(.55,'#245c75');top.addColorStop(1,'#173e59');}
   else if(kind==='forest'){top.addColorStop(0,'#64844a');top.addColorStop(.55,'#42643b');top.addColorStop(1,'#2d4c34');}
   else{top.addColorStop(0,'#91a65c');top.addColorStop(.5,'#718b4b');top.addColorStop(1,'#526d3e');}
-  polygon([[x+2,y+2],[x+size-3,y+2],[x+size-2,y+size-9],[x+size-6,y+size-5],[x+4,y+size-5],[x+1,y+size-9]],top);
-  // A restrained upper-left highlight and lower-right shadow reinforce the bevel.
+  polygon([[x+2,y+2],[x+size-3,y+2],[x+size-2,y+size-14],[x+size-6,y+size-10],[x+4,y+size-10],[x+1,y+size-14]],top);
+  // The taller front bevel makes the battlefield read as stacked terrain plates.
   polygon([[x+2,y+2],[x+size-3,y+2],[x+size-7,y+5],[x+5,y+5]],kind==='water'?'#78b7c0':'#bdc887');
-  polygon([[x+size-3,y+2],[x+size-2,y+size-9],[x+size-6,y+size-5],[x+size-7,y+5]],kind==='water'?'#173e56':'#354a32');
-  ctx.beginPath();ctx.moveTo(x+2,y+2);ctx.lineTo(x+size-3,y+2);ctx.lineTo(x+size-2,y+size-9);ctx.lineTo(x+size-6,y+size-5);ctx.lineTo(x+4,y+size-5);ctx.lineTo(x+1,y+size-9);ctx.closePath();ctx.clip();
+  polygon([[x+size-3,y+2],[x+size-2,y+size-14],[x+size-6,y+size-10],[x+size-7,y+5]],kind==='water'?'#173e56':'#354a32');
+  ctx.beginPath();ctx.moveTo(x+2,y+2);ctx.lineTo(x+size-3,y+2);ctx.lineTo(x+size-2,y+size-14);ctx.lineTo(x+size-6,y+size-10);ctx.lineTo(x+4,y+size-10);ctx.lineTo(x+1,y+size-14);ctx.closePath();ctx.clip();
   for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
     const h=hash(gx,gy);
     if(kind==='water'){
