@@ -4,7 +4,7 @@
 - Added regression tests for adjacency, defeated units, non-adjacent enemies, and invalid attacker/target teams.
 - Connected direct battlefield enemy taps and the unit panel to the same tested targeting rules.
 - Adjacent enemies are highlighted when an allied unit is selected; the panel identifies the target and disables attacks when no valid target exists.
-- Validation: awaiting the current GitHub Actions run.
+- Validation: GitHub Actions run `51477980384` passed the complete Vitest suite (`npm test`), TypeScript/Vite production build (`npm run build`), Pages artifact upload, and deployment. Build job `159083305335` and deploy job `159083587068` both succeeded.
 
 ## 2026-12-24 — Direct enemy targeting and attack feedback
 
