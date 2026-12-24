@@ -31,6 +31,21 @@ function drawHead(ctx:CanvasRenderingContext2D,p:Palette,role:SpriteRole,frame:n
 function drawBody(ctx:CanvasRenderingContext2D,p:Palette,role:SpriteRole,team:SpriteTeam,frame:number,action:string){
   const bob=action==='walk'?(frame%8<4?0:1):frame%48<24?0:-1;
   ctx.translate(0,bob);
+  // Rear silhouette layers make each role read differently at battlefield scale.
+  if(role==='vanguard'){
+    rect(ctx,10,17,3,15,p.dark);rect(ctx,9,20,3,11,p.cloth);rect(ctx,10,29,4,4,p.light);
+  }else if(role==='ranger'){
+    rect(ctx,8,17,4,11,p.dark);rect(ctx,8,18,3,8,p.leather);rect(ctx,7,20,2,6,p.accent);
+    rect(ctx,21,17,5,10,p.dark);rect(ctx,22,18,3,7,p.leather);
+  }else if(role==='adept'){
+    rect(ctx,10,18,3,16,p.dark);rect(ctx,10,20,2,12,p.cloth);rect(ctx,21,18,4,16,p.dark);rect(ctx,21,21,3,11,p.light);
+    rect(ctx,12,32,3,3,p.accent);rect(ctx,20,32,3,3,p.accent);
+  }else if(role==='raider'){
+    rect(ctx,9,18,4,11,p.dark);rect(ctx,9,20,3,8,p.leather);rect(ctx,21,18,5,9,p.dark);
+  }else{
+    rect(ctx,9,17,4,17,p.dark);rect(ctx,10,19,3,13,p.cloth);rect(ctx,21,17,5,17,p.dark);rect(ctx,21,19,4,13,p.light);
+    rect(ctx,12,32,3,3,p.trim);rect(ctx,20,32,3,3,p.trim);
+  }
   // Arms behind the torso.
   rect(ctx,8,18,4,9,p.dark);rect(ctx,9,19,3,6,p.cloth);rect(ctx,21,18,4,8,p.dark);rect(ctx,21,19,3,6,p.cloth);
   rect(ctx,8,25,4,3,p.skin);rect(ctx,21,25,4,3,p.skin);
@@ -101,13 +116,22 @@ export function drawUnitSprite(
   if(action==='attack'){ctx.translate(16,22);ctx.rotate(frame%12<4?-.09:frame%12<8?.12:0);ctx.translate(-16,-22);}
   if(action==='hit'){ctx.translate(frame%4<2?-2:2,0);}
   if(action==='defeat'){ctx.globalAlpha=.48;ctx.translate(0,5);ctx.rotate(-.08);}
-  // Grounding and selection are deliberately outside the sprite silhouette.
-  ctx.fillStyle='#111b2788';ctx.beginPath();ctx.ellipse(16,39,13,3,0,0,Math.PI*2);ctx.fill();
-  if(selected){ctx.strokeStyle='#fff0ad';ctx.lineWidth=1;ctx.setLineDash([3,2]);ctx.beginPath();ctx.ellipse(16,37,16,4,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+  // Layered contact shadow and rim light give the sprite a lifted tabletop presence.
+  const shadow=ctx.createRadialGradient(16,38,2,16,38,17);
+  shadow.addColorStop(0,'#080f19aa');shadow.addColorStop(1,'#080f1900');
+  ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(16,39,17,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle=team==='ally'?'#9bc8e655':'#e89b7955';
+  ctx.fillRect(7,40,18,1);
+  if(selected){const pulse=.7+(frame%24)/80;ctx.strokeStyle='#fff0ad';ctx.globalAlpha=pulse;ctx.lineWidth=1.25;ctx.setLineDash([3,2]);ctx.beginPath();ctx.ellipse(16,38,16,4,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
   drawBody(ctx,p,role,team,frame,action);drawHead(ctx,p,role,frame);drawEquipment(ctx,p,role,frame,action);
   if(action==='hit'){ctx.globalAlpha=.62;rect(ctx,9,5,15,30,'#fff1cf');}
   if(action==='defeat'){rect(ctx,5,38,23,2,'#d9c6a0');}
-  if((role==='adept'||role==='mage')&&frame%32<16){rect(ctx,3,13,2,2,p.accent);rect(ctx,30,20,2,2,p.light);}
+  if((role==='adept'||role==='mage')&&frame%32<16){
+    rect(ctx,3,13,2,2,p.accent);rect(ctx,30,20,2,2,p.light);
+    rect(ctx,5,27+(frame%4<2?0:1),1,2,p.trim);
+  }
+  if(role==='vanguard'&&frame%36<18){rect(ctx,8,15,2,2,p.accent);}
+  if(role==='ranger'&&frame%28<14){rect(ctx,24,15,2,2,p.trim);}
   ctx.restore();
 }
 
