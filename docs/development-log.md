@@ -1,3 +1,13 @@
+## 2026-12-24 — Ordered physical-AI candidate bridge
+
+- Added a typed bridge that materializes destination/target pairs in caller-supplied order and resolves each pair's raw scoring inputs.
+- Enforced byte-sized coordinates and target record indices; added tests for stable nested order, empty target sets and invalid raw indices.
+- Kept geometry and raw provenance caller-owned. This module does not pretend to reproduce the original movement-cost search or 0x14818 geometry from normalized prototype units.
+- Reference: `wicanr2/fd2_re`, `docs/knowledge-base/11-enemy-ai.md`, sections “物理移動落點” and “物理攻擊候選”.
+- Commits: `3f304e4` (bridge), `5a1386a` (tests).
+- Validation: prior commit `4aba279` passed CI and deployment (run `51589589970`). A new run is required for this bridge.
+- Remaining: implement raw roster decoding, native movement destination generation, and exact target geometry; then connect selection to the mode/phase dispatcher.
+
 ## 2026-12-24 — Evidence-bounded physical AI scorer
 
 - Added a standalone TypeScript port of the verified native physical-candidate ranking: base score, strict target threshold, priority tiers, helper contribution, signed 3/2 multiplier, and priority/score comparison.
