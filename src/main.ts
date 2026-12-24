@@ -2,7 +2,7 @@ import './style.css';
 import { canCounterattack, formatStrike, resolvePhysicalExchange, type Combatant, type TerrainKind } from './game/combat';
 import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransientUnitState } from './game/nativeTransient';
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
-import { drawUnitSprite, type SpriteRole } from './game/pixelArt';
+import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[] };
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -35,8 +35,7 @@ function draw(){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const reachable=selected&&!selected.moved?movementRange(selected):[];
  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
-  const t=terrain[y][x];ctx.fillStyle=t==='water'?'#24556a':t==='forest'?'#365b43':'#746d59';ctx.fillRect(x*size,y*size,size-1,size-1);
-  if(t==='forest'){ctx.fillStyle='#203e31';ctx.beginPath();ctx.arc(x*size+30,y*size+27,15,0,Math.PI*2);ctx.fill();}
+  const t=terrain[y][x];drawTerrainTile(ctx,x*size,y*size,size,t);
   if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
  }
  for(const u of units.filter(u=>u.hp>0)){
