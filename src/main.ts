@@ -49,14 +49,18 @@ function draw(){
     renderY = (u.visualMoveFromY ?? u.y) + (u.y - (u.visualMoveFromY ?? u.y)) * progress;
   }
   drawUnitSprite(ctx,renderX*size+30,renderY*size+29,u.team,role,selected===u,visualFrame,action);
+  if(u.hp>0 && selected && selected.team==='ally' && u.team==='enemy' && !selected.acted && distance(selected,u)===1){
+   ctx.save();ctx.strokeStyle='#ffd978';ctx.lineWidth=3;ctx.setLineDash([5,3]);ctx.strokeRect(u.x*size+5,u.y*size+5,size-10,size-10);ctx.restore();
+  }
   if(u.hp>0){ctx.fillStyle='#101820';ctx.fillRect(renderX*size+8,renderY*size+52,44,6);ctx.fillStyle='#7ed18a';ctx.fillRect(renderX*size+9,renderY*size+53,42*u.hp/u.maxHp,4);}
  }
 }
 function updatePanel(){
  if(!selected){unitEl.innerHTML='<p>Select a unit on the battlefield.</p>';return;}
  const terrainName=terrainAt(selected);
- unitEl.innerHTML=`<h2>${selected.name}</h2><p>HP: ${selected.hp}/${selected.maxHp}</p><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${selected.transients.some(v=>v>0)?selected.transients.map((v,i)=>v?`+0x${(NATIVE_TRANSIENT_START+i).toString(16)}: ${v}`:null).filter(Boolean).join(' · '):'None'}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><button id="attack" ${selected.acted?'disabled':''}>Attack adjacent enemy</button>`;
- unitEl.querySelector('#attack')?.addEventListener('click',attack);
+ const adjacentTarget=selected.team==='ally'?units.find(u=>u.hp>0&&u.team==='enemy'&&distance(u,selected)===1):undefined;
+ unitEl.innerHTML=`<h2>${selected.name}</h2><p>HP: ${selected.hp}/${selected.maxHp}</p><p>AP: ${selected.ap} · DP: ${selected.dp}</p><p>Hit: ${selected.hit}% · Evasion: ${selected.evasion}%</p><p>Terrain: ${terrainName}</p><p>Status: ${selected.transients.some(v=>v>0)?selected.transients.map((v,i)=>v?`+0x${(NATIVE_TRANSIENT_START+i).toString(16)}: ${v}`:null).filter(Boolean).join(' · '):'None'}</p><p>Move: ${selected.moved?'Used':'Ready'} · Action: ${selected.acted?'Used':'Ready'}</p><p>Weapon reach: ${selected.weaponReach} · Adjacent target: ${adjacentTarget?.name ?? 'None'}</p><button id="attack" ${selected.acted||!adjacentTarget?'disabled':''}>${adjacentTarget?`Attack ${adjacentTarget.name}`:'No enemy in range'}</button>`;
+ unitEl.querySelector('#attack')?.addEventListener('click',()=>attack(adjacentTarget));
 }
 function performStrike(attacker:Unit,defender:Unit){
  attacker.visualAction='attack';attacker.visualActionUntil=visualFrame+12;
@@ -75,10 +79,10 @@ function advanceNativePhase(selector:number){
  for(const hit of result.damage){const u=units[hit.unitIndex];say(`Selector ${selector}: ${u.name} takes ${hit.amount} poison damage.`);if(hit.after===0)say(`${u.name} falls to poison.`);}
  for(const item of result.expired)say(`${units[item.unitIndex].name}: transient +0x${item.offset.toString(16)} expires.`);
 }
-function attack(){
+function attack(targetOverride?:Unit){
  if(!selected||selected.acted||enemyPhase)return;
  const attacker=selected;
- const target=units.find(u=>u.hp>0&&u.team==='enemy'&&distance(u,attacker)===1);
+ const target=targetOverride&&targetOverride.hp>0&&targetOverride.team==='enemy'&&distance(targetOverride,attacker)===1?targetOverride:units.find(u=>u.hp>0&&u.team==='enemy'&&distance(u,attacker)===1);
  if(!target){say('No enemy in melee range.');return;}
  attacker.acted=true;performStrike(attacker,target);
  if(target.hp>0&&canCounterattack(target,attacker,distance(target,attacker),target.transients[0x26-NATIVE_TRANSIENT_START]>0,target.weaponReach)&&target.weaponReach===1){
@@ -93,6 +97,11 @@ canvas.addEventListener('click',e=>{
  const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*canvas.width/r.width/size),y=Math.floor((e.clientY-r.top)*canvas.height/r.height/size);
  const clicked=units.find(u=>u.hp>0&&u.x===x&&u.y===y);
  if(clicked?.team==='ally'){selected=clicked;updatePanel();draw();return;}
+ if(clicked?.team==='enemy'){
+  if(!selected){say('Select an allied unit before choosing a target.');return;}
+  if(distance(selected,clicked)!==1){say(`${clicked.name} is outside melee range.`);return;}
+  attack(clicked);return;
+ }
  if(!selected||selected.moved||terrain[y]?.[x]==='water'||units.some(u=>u.hp>0&&u.x===x&&u.y===y))return;
  if(!isReachableTile(movementRange(selected),{x,y}))return;
  selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
