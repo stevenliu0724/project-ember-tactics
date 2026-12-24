@@ -21,7 +21,7 @@ const ctx = canvas.getContext('2d')!;
 const logEl = document.querySelector<HTMLOListElement>('#log')!;
 const unitEl = document.querySelector<HTMLDivElement>('#unit')!;
 const cols=12, rows=8, size=60;
-const ISO_ORIGIN_X=360, ISO_ORIGIN_Y=52, ISO_HALF_W=30, ISO_HALF_H=15;
+const ISO_ORIGIN_X=300, ISO_ORIGIN_Y=100, ISO_HALF_W=30, ISO_HALF_H=15;
 function projectTile(x:number,y:number){return {x:ISO_ORIGIN_X+(x-y)*ISO_HALF_W,y:ISO_ORIGIN_Y+(x+y)*ISO_HALF_H};}
 function unprojectTile(screenX:number,screenY:number){const dx=(screenX-ISO_ORIGIN_X)/ISO_HALF_W,dy=(screenY-ISO_ORIGIN_Y)/ISO_HALF_H;const x=Math.round((dx+dy)/2),y=Math.round((dy-dx)/2);return Math.abs(dx-(x-y))+Math.abs(dy-(x+y))<=1.08&&x>=0&&x<cols&&y>=0&&y<rows?{x,y}:null;}
 function tileDiamond(x:number,y:number,fill:string){const p=projectTile(x,y);ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(p.x,p.y-ISO_HALF_H);ctx.lineTo(p.x+ISO_HALF_W,p.y);ctx.lineTo(p.x,p.y+ISO_HALF_H);ctx.lineTo(p.x-ISO_HALF_W,p.y);ctx.closePath();ctx.fill();}
