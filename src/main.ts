@@ -122,7 +122,12 @@ function endTurn(){
 }
 document.querySelector('#end')!.addEventListener('click',endTurn);
 document.querySelector('#reset')!.addEventListener('click',()=>location.reload());
-document.querySelector('#mode')!.addEventListener('click',()=>{modern=!modern;document.querySelector('#mode')!.textContent=modern?'Modern mode':'Classic mode';say(`Switched to ${modern?'Modern':'Classic'} presentation.`);});
+function applyPresentationMode(){
+ canvas.classList.toggle('classic-presentation',!modern);
+ document.querySelector<HTMLButtonElement>('#mode')!.textContent=modern?'Switch to Classic':'Switch to Modern';
+}
+applyPresentationMode();
+document.querySelector('#mode')!.addEventListener('click',()=>{modern=!modern;applyPresentationMode();say(`Switched to ${modern?'Modern':'Classic'} presentation.`);});
 updatePanel();draw();
 function visualAnimationLoop() {
   visualFrame += 1;
