@@ -117,7 +117,7 @@ export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,s
   const tileX=Math.floor(x/size),tileY=Math.floor(y/size);
   const hash=(a:number,b:number)=>((a*17+b*31+a*b*7+tileX*13+tileY*19)%23+23)%23;
   const variant=(tileX*7+tileY*11+tileX*tileY)%4;
-  const polygon=(points:number[][],fill:string)=>{
+  const polygon=(points:number[][],fill:string|CanvasGradient|CanvasPattern)=>{
     ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
     for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
     ctx.closePath();ctx.fill();
