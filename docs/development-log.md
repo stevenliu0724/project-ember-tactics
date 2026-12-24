@@ -110,6 +110,16 @@
 
 # Development Log
 
+## 2026-12-24 — Local battle save/load
+
+- Added explicit Save and Load controls backed by browser local storage, so a battle can be resumed on the same device/browser.
+- Saves unit positions and HP, movement/action availability, native transient counters, presentation mode, game-over state, and recent battle log entries.
+- Added a versioned save schema with validation for roster size, unit identity, coordinates, HP, and transient byte ranges. Incompatible or malformed saves are rejected rather than partially applied.
+- Loading clears transient visual animation state and restores the logical battle state; no cloud sync or cross-device transfer is implied.
+- Source commits: `3671765` (save schema), `b2290f4` (tests), `85af3cd` (battle UI integration).
+- Validation: automated build/test and Pages deployment status not yet confirmed for this source update.
+
+
 This file records implementation progress so routine milestones do not need individual chat reports. Newest entries go at the top. This log records commits and validation status; it does not replace tests or CI.
 
 ## 2026-12-24 — Pixel-art foundation
