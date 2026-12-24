@@ -1,3 +1,16 @@
+## 2026-12-24 — More expressive character action poses
+
+- Added a two-step boot/leg accent to the walk pose, a small swing lean, and a staged slash trail for attack animations.
+- Added a brief alternating recoil and pulse to the hit flash so damage feedback reads more clearly.
+- Changes are renderer-only; no combat calculations, movement rules, unit stats, or RNG sequencing were changed.
+- Source commit: `6b8edd85628db74732abf853ed82b7d49e27abd9`.
+- Validation: source change committed. A fresh GitHub Actions run is required before claiming build/test/deployment success.
+
+## 2026-12-24 — Previous deployment confirmation
+
+- GitHub Actions run `51474872917` completed successfully: build/test and GitHub Pages deploy jobs both succeeded.
+- Deployed source included the previously recorded hit-reaction wiring.
+
 ## 2026-12-24 — Damage-linked hit reaction wiring
 
 - Connected positive-damage strike results to the existing short hit-flash sprite pose.
