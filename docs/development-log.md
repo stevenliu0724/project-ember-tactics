@@ -1,3 +1,11 @@
+## 2026-12-24 — Animated forest ambience
+
+- Added a subtle one-pixel canopy sway to forest tiles, phase-shifted by the animation frame.
+- Added sparse, deterministic firefly glints and a soft tree-ground contact shadow to give forest terrain more life and depth.
+- The animation is driven by the existing render frame; tile layout, movement costs, passability, and combat state are unchanged.
+- GitHub Actions run `51602721126` passed the full test suite, production build, and GitHub Pages deployment.
+- Next art pass: improve battlefield composition and terrain transitions while keeping unit silhouettes clear on mobile.
+
 ## 2026-12-24 — Deeper raised-terrain bevel
 
 - Increased the visible front/right side depth of terrain plates so the battlefield reads more clearly as a raised tactical board rather than a flat grid.
