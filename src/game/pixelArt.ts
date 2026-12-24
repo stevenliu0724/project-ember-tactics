@@ -88,6 +88,10 @@ function drawEquipment(ctx:CanvasRenderingContext2D,p:Palette,role:SpriteRole,fr
     // Broad, bright blade with a cross guard and wrapped grip.
     line(ctx,25,28,29+swing,9,p.dark,4);line(ctx,25,27,29+swing,9,p.metal,2);
     line(ctx,26,25,30+swing,8,p.light,1);line(ctx,22,27,28,29,p.accent,2);rect(ctx,23,29,2,3,p.leather);
+    if(action==='attack'&&frame%12<8){
+      ctx.save();ctx.globalAlpha=frame%12<4?.78:.42;
+      line(ctx,27,7,32,13,p.trim,2);line(ctx,30,10,34,17,p.light,1);ctx.restore();
+    }
     if(role==='raider'){rect(ctx,26,15,3,3,p.dark);rect(ctx,27,13,2,2,p.accent);}
   }else if(role==='ranger'){
     // Curved bow and taut string, plus a small quiver.
@@ -113,7 +117,10 @@ export function drawUnitSprite(
   ctx.save();ctx.translate(left,top);
   // Allies face right toward the field; hostile units face left toward the squad.
   if(team==='enemy'){ctx.translate(32,0);ctx.scale(-1,1);}
-  if(action==='attack'){ctx.translate(16,22);ctx.rotate(frame%12<4?-.09:frame%12<8?.12:0);ctx.translate(-16,-22);}
+  if(action==='attack'){
+    const lunge=frame%12<4?2:frame%12<8?5:0;
+    ctx.translate(lunge,0);ctx.translate(16,22);ctx.rotate(frame%12<4?-.09:frame%12<8?.12:0);ctx.translate(-16,-22);
+  }
   if(action==='hit'){ctx.translate(frame%4<2?-2:2,0);}
   if(action==='defeat'){ctx.globalAlpha=.48;ctx.translate(0,5);ctx.rotate(-.08);}
   // Layered contact shadow and rim light give the sprite a lifted tabletop presence.
@@ -132,6 +139,13 @@ export function drawUnitSprite(
   }
   if(role==='vanguard'&&frame%36<18){rect(ctx,8,15,2,2,p.accent);}
   if(role==='ranger'&&frame%28<14){rect(ctx,24,15,2,2,p.trim);}
+  if(action==='walk'&&frame%8<4){
+    ctx.globalAlpha=.55;rect(ctx,7,39,3,1,p.accent);rect(ctx,24,40,3,1,p.trim);ctx.globalAlpha=1;
+  }
+  if(action==='attack'&&(role==='adept'||role==='mage')){
+    ctx.globalAlpha=frame%12<6?.9:.45;
+    rect(ctx,29,5,4,2,p.accent);rect(ctx,31,7,2,3,p.light);ctx.globalAlpha=1;
+  }
   ctx.restore();
 }
 
