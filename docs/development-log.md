@@ -1,3 +1,10 @@
+## 2026-12-24 — Live mission objective HUD
+
+- Connected the tested Ashen Ford objective evaluator to the battle HUD.
+- Added live defeated-hostile and surviving-squad progress, with clear pending/completed states and compact mobile styling.
+- Objective state is derived from the current battle roster; no combat rules, turn sequencing, or save schema were changed.
+- Validation: source integration committed. GitHub Actions build/test and Pages deployment are pending.
+
 ## 2026-12-24 — Class silhouette distinction and enhanced-art pass
 
 - Added a compact kite shield to the Vanguard and a heavier, chipped cleaver profile to the Raider so the frontline roles read differently at phone scale.
