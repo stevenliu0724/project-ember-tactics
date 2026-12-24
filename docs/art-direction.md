@@ -4,8 +4,8 @@
 A clean-room fantasy tactical RPG with the warmth and readability of 16-bit console-era pixel art. The battlefield uses a high-angle tactical view; characters use compact, front-facing three-quarter sprites with strong silhouettes and clear class equipment.
 
 ## Sprite standard
-- Logical sprite canvas: 16 × 20 pixels.
-- Render scale: 2× (32 × 40 CSS/canvas pixels), nearest-neighbour.
+- Logical sprite canvas: 26 × 37 pixels (first-pass procedural silhouettes).
+- Render at native canvas resolution; the game canvas is displayed with pixelated scaling on responsive screens.
 - Transparent background; no baked-in tile or selection background.
 - Keep the feet on a consistent baseline so units align to the 60 × 60 battlefield grid.
 - Outline palette: deep blue-black, not pure black.
