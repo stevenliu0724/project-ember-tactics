@@ -191,16 +191,23 @@ export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,s
     rect(ctx,x+29,y+9,9,1,'#4c91a4');
   }else if(kind==='forest'){
     // Layered canopy: trunk, rear foliage, broad crown and lit leaf clusters.
+    const breeze=frame%64<32?0:1;
+    // A soft, deterministic ground shadow anchors the tree to its raised tile.
+    ctx.fillStyle='#17251d66';ctx.beginPath();ctx.ellipse(x+30,y+43,21,5,0,0,Math.PI*2);ctx.fill();
     rect(ctx,x+25,y+31,10,18,'#4c392c');
     rect(ctx,x+20,y+16,23,27,'#20392d');
     rect(ctx,x+16,y+13,27,26,'#315b3c');
-    rect(ctx,x+20,y+8,22,24,'#477a45');
-    rect(ctx,x+24+(variant%2)*3,y+10+(variant%3),10,8,'#82a957');
-    rect(ctx,x+18-(variant%2)*2,y+24,7,5,'#79a455');
-    rect(ctx,x+36,y+19,5,7,'#294a36');
+    rect(ctx,x+20+breeze,y+8,22,24,'#477a45');
+    rect(ctx,x+24+breeze+(variant%2)*3,y+10+(variant%3),10,8,'#82a957');
+    rect(ctx,x+18-breeze-(variant%2)*2,y+24,7,5,'#79a455');
+    rect(ctx,x+36+breeze,y+19,5,7,'#294a36');
     rect(ctx,x+26,y+37,3,10,'#8a6440');
     rect(ctx,x+12,y+43,10,2,'#405d39');rect(ctx,x+34,y+45,11,2,'#405d39');
-    rect(ctx,x+22,y+15,3,2,'#a0bd69');rect(ctx,x+37,y+27,3,2,'#6f9a4d');
+    rect(ctx,x+22+breeze,y+15,3,2,'#a0bd69');rect(ctx,x+37-breeze,y+27,3,2,'#6f9a4d');
+    // Brief firefly glints are sparse and phase-shifted by tile coordinates.
+    if((frame+tileX*11+tileY*7)%72<10){
+      ctx.globalAlpha=.7;rect(ctx,x+13+(variant%3)*7,y+17+(variant%2)*8,2,2,'#e4dc91');ctx.globalAlpha=1;
+    }
   }else{
     rect(ctx,x+8,y+12,2,5,'#c4bd70');rect(ctx,x+10,y+10,2,3,'#e1d78f');
     rect(ctx,x+45,y+33,2,5,'#c4bd70');rect(ctx,x+47,y+31,2,3,'#e1d78f');
