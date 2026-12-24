@@ -110,6 +110,15 @@
 
 # Development Log
 
+## 2026-12-24 — Mobile control and accessibility polish
+
+- Made the header action group wrap on narrow screens so the added Save/Load controls remain usable on phones.
+- Added a visible keyboard focus outline to buttons and a touch-friendly canvas interaction hint via CSS.
+- Presentation-only change; no battle rules or save data changed.
+- Commit: `0b33ecd`.
+- Validation: no matching Actions run was returned by the GitHub workflow lookup for the latest commit; build/test and deployment remain unverified.
+
+
 ## 2026-12-24 — Local battle save/load
 
 - Added explicit Save and Load controls backed by browser local storage, so a battle can be resumed on the same device/browser.
