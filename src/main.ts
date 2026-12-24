@@ -29,6 +29,7 @@ const units: Unit[] = [
 ];
 let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;
 let visualFrame = 0;
+let hoveredTile: {x:number;y:number}|null=null;
 const distance=(a:Unit,b:Unit)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 function say(s:string){const li=document.createElement('li');li.textContent=s;logEl.prepend(li);}
 function terrainAt(u:Unit){return terrain[u.y]?.[u.x] ?? 'plain';}
@@ -40,6 +41,15 @@ function draw(){
  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
   const t=terrain[y][x];drawTerrainTile(ctx,x*size,y*size,size,t,visualFrame);
   if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(x*size+2,y*size+2,size-4,size-4);}
+ }
+ if(selected&&!selected.moved&&hoveredTile&&isReachableTile(reachable,hoveredTile)){
+  const passable=(x:number,y:number)=>terrain[y]?.[x]!=='water'&&!units.some(u=>u.hp>0&&u!==selected&&u.x===x&&u.y===y);
+  const path=findShortestPath(cols,rows,{x:selected.x,y:selected.y},p=>p.x===hoveredTile!.x&&p.y===hoveredTile!.y,passable);
+  if(path&&path.length){
+   ctx.save();ctx.strokeStyle='#ffe3a0';ctx.lineWidth=4;ctx.setLineDash([7,5]);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(selected.x*size+30,selected.y*size+30);
+   for(const point of path)ctx.lineTo(point.x*size+30,point.y*size+30);
+   ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#fff0c4';ctx.beginPath();ctx.arc(hoveredTile.x*size+30,hoveredTile.y*size+30,7,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
  }
  for(const u of units.filter(u=>u.hp>0 || (u.visualAction==='defeat' && u.visualActionUntil!==undefined && visualFrame<u.visualActionUntil))){
   const role: SpriteRole = u.name.startsWith('Sol') ? 'vanguard' : u.name.startsWith('Ares') ? 'ranger' : u.name.startsWith('Yuni') ? 'adept' : u.name.startsWith('Cinder') ? 'mage' : 'raider';
@@ -94,11 +104,23 @@ function attack(targetOverride?:Unit){
  if(attacker.hp<=0)say(`${attacker.name} falls.`);
  updatePanel();draw();
 }
+function canvasTileFromEvent(e:PointerEvent){
+ const r=canvas.getBoundingClientRect();
+ return {x:Math.floor((e.clientX-r.left)*canvas.width/r.width/size),y:Math.floor((e.clientY-r.top)*canvas.height/r.height/size)};
+}
+canvas.addEventListener('pointermove',e=>{
+ if(!selected||selected.moved||enemyPhase||gameOver){if(hoveredTile){hoveredTile=null;draw();}return;}
+ const point=canvasTileFromEvent(e);
+ const reachable=movementRange(selected);
+ const next=isReachableTile(reachable,point)?point:null;
+ if(next?.x!==hoveredTile?.x||next?.y!==hoveredTile?.y){hoveredTile=next;draw();}
+});
+canvas.addEventListener('pointerleave',()=>{if(hoveredTile){hoveredTile=null;draw();}});
 canvas.addEventListener('click',e=>{
  if(enemyPhase||gameOver)return;
  const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*canvas.width/r.width/size),y=Math.floor((e.clientY-r.top)*canvas.height/r.height/size);
  const clicked=units.find(u=>u.hp>0&&u.x===x&&u.y===y);
- if(clicked?.team==='ally'){selected=clicked;updatePanel();draw();return;}
+ if(clicked?.team==='ally'){selected=clicked;hoveredTile=null;updatePanel();draw();return;}
  if(clicked?.team==='enemy'){
   if(!selected){say('Select an allied unit before choosing a target.');return;}
   if(distance(selected,clicked)!==1){say(`${clicked.name} is outside melee range.`);return;}
@@ -108,7 +130,7 @@ canvas.addEventListener('click',e=>{
  const reachable=movementRange(selected);
  const occupied=units.filter(u=>u.hp>0&&u!==selected).map(u=>({x:u.x,y:u.y}));
  if(!isValidMovementDestination(selected,{x,y},reachable,occupied))return;
- selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
+ hoveredTile=null;selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 function endTurn(){
  if(gameOver)return;advanceNativePhase(1);enemyPhase=true;document.querySelector('#turn')!.textContent='ENEMY PHASE';advanceNativePhase(0);
