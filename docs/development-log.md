@@ -1,3 +1,10 @@
+## 2026-12-25 — Battlefield lighting and depth pass
+
+- Added a soft upper-left warm light wash and restrained edge vignette after terrain rendering to unify the raised isometric tiles and improve scene depth.
+- Lighting remains behind tactical overlays, characters, and combat effects so unit readability and interaction feedback stay clear.
+- Confirmed the preceding atmosphere pass completed GitHub Actions build, tests, artifact upload, and Pages deployment successfully (run #176).
+- Validation for this lighting pass: pending GitHub Actions.
+
 ## 2026-12-25 — Battlefield atmosphere pass
 
 - Added a restrained layer of drifting ash and dust motes to give the isometric battlefield a sense of scale and ambient motion.
