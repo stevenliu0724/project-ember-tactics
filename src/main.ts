@@ -4,7 +4,7 @@ import { advanceNativeTransientPhase, NATIVE_TRANSIENT_START, type NativeTransie
 import { findReachableTiles, findShortestPath, isReachableTile } from './game/pathfinding';
 import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
-type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
+type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML = `
   <header><div><small>TACTICAL RPG PROTOTYPE</small><h1>EMBER TACTICS</h1></div><div class="top-actions"><button id="mode">Modern mode</button><button id="end">End turn</button></div></header>
