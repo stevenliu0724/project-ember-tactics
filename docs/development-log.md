@@ -1,3 +1,14 @@
+## 2026-12-24 — Evidence-bounded physical AI scorer
+
+- Added a standalone TypeScript port of the verified native physical-candidate ranking: base score, strict target threshold, priority tiers, helper contribution, signed 3/2 multiplier, and priority/score comparison.
+- Preserved raw word/byte field names. The scorer intentionally does not map prototype AP/DP/HP into those fields because that provenance is not established.
+- Candidate selection starts from native priority/score 0/0, uses strict comparisons, and keeps the first candidate on exact ties.
+- Added regression tests for the ranking gates, helper contribution, multiplier, stable tie handling, and malformed raw inputs.
+- Reference evidence: `wicanr2/fd2_re`, `docs/knowledge-base/11-enemy-ai.md`, section “物理攻擊候選：0x14237”; source implementation `remake/internal/battle/native_ai_physical_score.go`.
+- Commits: `955e272` (scorer), `66e1b85` (tests), `9716341` (test expectation correction).
+- Validation: the previous deployment run `51365198026` passed build and deploy. A new Actions run is required to validate this scorer change.
+- Scope: this is a verified rules building block, not yet wired into the live enemy turn. Raw candidate generation, map/terrain provenance, and command/item stage execution remain separate work.
+
 ## 2026-12-24 — Directional character presentation
 
 - Mirrored hostile sprites so enemy characters face the allied formation instead of sharing the allies' facing direction.
