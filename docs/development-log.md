@@ -1,3 +1,10 @@
+## 2026-12-24 — Damage feedback pose
+
+- Added a brief hit-flash pose when a strike deals positive damage.
+- The flash is presentation-only and expires automatically; combat damage and defeat resolution remain in the rules module.
+- Commits: `c389f1d` (sprite flash), `4a5af9e` (combat event integration).
+- Validation: confirmed source wiring through GitHub reads. No GitHub Actions run has yet been returned for recent pushes, so automated tests/build and Pages deployment remain unverified.
+
 ## 2026-12-24 — Animated player movement
 
 - Added visual interpolation between a unit's previous and destination tile over 18 animation frames.
