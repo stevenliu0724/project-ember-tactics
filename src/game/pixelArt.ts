@@ -112,12 +112,12 @@ export function drawUnitSprite(
 /** Draw a deterministic, tile-sized pixel-art terrain patch with tile-specific detail. */
 export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,size:number,kind:'plain'|'forest'|'water',frame=0){
   const unit=4,cols=Math.ceil(size/unit),rows=Math.ceil(size/unit);
-  const hash=(a:number,b:number)=>((a*17+b*31+a*b*7)%23+23)%23;
+  const tileX=Math.floor(x/size),tileY=Math.floor(y/size);\n  const hash=(a:number,b:number)=>((a*17+b*31+a*b*7+tileX*13+tileY*19)%23+23)%23;\n  const variant=(tileX*7+tileY*11+tileX*tileY)%4;
   ctx.save();ctx.beginPath();ctx.rect(x,y,size-1,size-1);ctx.clip();
   if(kind==='water'){
     rect(ctx,x,y,size,size,'#214e68');
     for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){const h=hash(gx,gy);if(h%4===0)rect(ctx,x+gx*unit+1,y+gy*unit+1,4+(h%3)*3,2,h%8===0?'#65aeb9':'#34758a');}
-    const shift=frame%48<24?0:4;rect(ctx,x+7+shift,y+14,15,2,'#8dd4d0');rect(ctx,x+36-shift,y+39,12,2,'#75b9c2');
+    const shift=(frame%48<24?0:4)+(variant%2)*2;rect(ctx,x+7+shift,y+14+(variant%3)*4,15,2,'#8dd4d0');rect(ctx,x+36-shift,y+39-(variant%2)*5,12,2,'#75b9c2');
     rect(ctx,x+16,y+25,4,2,'#193e59');
   }else{
     rect(ctx,x,y,size,size,kind==='forest'?'#385f3d':'#657f45');
@@ -126,7 +126,7 @@ export function drawTerrainTile(ctx:CanvasRenderingContext2D,x:number,y:number,s
       // Layered canopy with highlights, roots and a visible trunk.
       rect(ctx,x+25,y+31,10,17,'#604631');rect(ctx,x+20,y+16,23,26,'#253f32');
       rect(ctx,x+16,y+13,27,26,'#315b3c');rect(ctx,x+20,y+8,22,24,'#477a45');
-      rect(ctx,x+24,y+10,10,8,'#6d9d50');rect(ctx,x+18,y+24,7,5,'#6c9d51');
+      rect(ctx,x+24+(variant%2)*3,y+10+(variant%3),10,8,'#6d9d50');rect(ctx,x+18-(variant%2)*2,y+24,7,5,'#6c9d51');
       rect(ctx,x+36,y+19,5,7,'#294a36');rect(ctx,x+26,y+37,3,9,'#8a6440');
       rect(ctx,x+12,y+42,10,2,'#405d39');rect(ctx,x+34,y+45,11,2,'#405d39');
     }else{
