@@ -5,25 +5,50 @@ export interface TacticalTarget {
   y: number;
 }
 
-/** Finds the first living enemy in melee range for a living allied unit. */
-export function findAdjacentEnemyTarget<T extends TacticalTarget>(
+export function tacticalDistance(a: TacticalTarget, b: TacticalTarget): number {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+}
+
+/** Finds the first living enemy inside the attacker's Manhattan weapon range. */
+export function findEnemyTarget<T extends TacticalTarget>(
   attacker: TacticalTarget,
-  units: T[]
+  units: T[],
+  weaponReach: number
 ): T | undefined {
-  if (attacker.team !== 'ally' || attacker.hp <= 0) return undefined;
+  if (attacker.team !== 'ally' || attacker.hp <= 0 || weaponReach < 1) return undefined;
   return units.find(unit =>
     unit !== attacker &&
     unit.team === 'enemy' &&
     unit.hp > 0 &&
-    Math.abs(unit.x - attacker.x) + Math.abs(unit.y - attacker.y) === 1
+    tacticalDistance(attacker, unit) >= 1 &&
+    tacticalDistance(attacker, unit) <= weaponReach
   );
 }
 
 /** Revalidates a manually chosen target at the point an attack is committed. */
-export function isValidMeleeTarget(attacker: TacticalTarget, target: TacticalTarget): boolean {
+export function isValidAttackTarget(
+  attacker: TacticalTarget,
+  target: TacticalTarget,
+  weaponReach: number
+): boolean {
+  const distance = tacticalDistance(attacker, target);
   return attacker.team === 'ally' &&
     attacker.hp > 0 &&
     target.team === 'enemy' &&
     target.hp > 0 &&
-    Math.abs(target.x - attacker.x) + Math.abs(target.y - attacker.y) === 1;
+    weaponReach >= 1 &&
+    distance >= 1 &&
+    distance <= weaponReach;
+}
+
+/** Backwards-compatible melee helpers for callers that explicitly need adjacency. */
+export function findAdjacentEnemyTarget<T extends TacticalTarget>(
+  attacker: TacticalTarget,
+  units: T[]
+): T | undefined {
+  return findEnemyTarget(attacker, units, 1);
+}
+
+export function isValidMeleeTarget(attacker: TacticalTarget, target: TacticalTarget): boolean {
+  return isValidAttackTarget(attacker, target, 1);
 }
