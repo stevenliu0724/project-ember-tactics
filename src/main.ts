@@ -6,7 +6,7 @@ import { findAdjacentEnemyTarget, isValidMeleeTarget } from './game/targeting';
 import { isValidMovementDestination } from './game/movement';
 import { createBattleSave, parseBattleSave } from './game/save';
 import { getBattleOutcome } from './game/outcome';
-import { drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
+import { drawFordRuin, drawTerrainTile, drawUnitSprite, type SpriteRole } from './game/pixelArt';
 
 type Unit = Combatant & { team: 'ally'|'enemy'; x: number; y: number; moved?: boolean; acted?: boolean; weaponReach: number; transientStatus?: boolean; recordByte5: number; recordByte6: number; transients: number[]; visualAction?: 'walk' | 'attack' | 'hit' | 'defeat'; visualActionUntil?: number; visualMoveFromX?: number; visualMoveFromY?: number; visualMoveStart?: number; visualMoveEnd?: number };
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -76,6 +76,8 @@ function draw(){
   }
   if(selected&&selected.team==='ally'&&!selected.moved&&isReachableTile(reachable,{x,y})){ctx.fillStyle='rgba(246,190,76,.22)';ctx.fillRect(px+2,py+2,size-4,size-4);}
  }
+ // The old ford marker is a decorative overlay, never a blocking tile.
+ drawFordRuin(ctx,6*size,1*size,size,visualFrame);
  if(selected&&!selected.moved&&hoveredTile&&isReachableTile(reachable,hoveredTile)){
   const passable=(x:number,y:number)=>terrain[y]?.[x]!=='water'&&!units.some(u=>u.hp>0&&u!==selected&&u.x===x&&u.y===y);
   const path=findShortestPath(cols,rows,{x:selected.x,y:selected.y},p=>p.x===hoveredTile!.x&&p.y===hoveredTile!.y,passable);
