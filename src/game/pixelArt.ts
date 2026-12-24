@@ -29,10 +29,18 @@ export function drawUnitSprite(
   const p = PALETTES[role];
   const s = 1;
   const left = Math.round(centerX - 13);
-  const idleBob = action === 'walk' ? (frame % 12 < 6 ? -1 : 1) : (frame % 48 < 24 ? 0 : -1);
+  const walkPhase = frame % 12;
+  const idleBob = action === 'walk' ? (walkPhase < 6 ? -1 : 1) : (frame % 48 < 24 ? 0 : -1);
+  const hitJolt = action === 'hit' ? (frame % 4 < 2 ? -1 : 1) : 0;
   const top = Math.round(centerY - 18 + idleBob);
   ctx.save();
-  ctx.translate(left, top);
+  ctx.translate(left + hitJolt, top);
+  if (action === 'attack') {
+    // Lean into the swing around the character's centre of mass.
+    ctx.translate(16, 21);
+    ctx.rotate(frame % 2 === 0 ? 0.055 : -0.055);
+    ctx.translate(-16, -21);
+  }
   if (action === 'defeat') ctx.globalAlpha = 0.58;
 
   // Soft ground shadow and selection marker.
@@ -71,6 +79,14 @@ export function drawUnitSprite(
     [19,18,p.dark],[20,19,p.cloth],[20,20,p.cloth],[19,21,p.dark]
   ];
   for (const [x, y, color] of pixels) pixel(ctx, x, y, color, s);
+  if (action === 'walk') {
+    // Two-step boot accents give the lower silhouette a readable marching rhythm.
+    const step = walkPhase < 6 ? 1 : -1;
+    pixel(ctx, 8 + step, 32, '#171d2b', s);
+    pixel(ctx, 21 - step, 32, '#171d2b', s);
+    pixel(ctx, 10 - step, 29, p.light, s);
+    pixel(ctx, 19 + step, 29, p.light, s);
+  }
 
   // Class-specific readable equipment.
   if (role === 'vanguard' || role === 'raider') {
@@ -95,24 +111,30 @@ export function drawUnitSprite(
   }
   // Brief hit flash overlays the silhouette without affecting unit data.
   if (action === 'hit') {
+    ctx.globalAlpha = frame % 4 < 2 ? 0.92 : 0.68;
     ctx.fillStyle = '#fff0c2';
     ctx.fillRect(9, 7, 12, 23);
     ctx.fillStyle = p.dark;
     ctx.fillRect(12, 15, 6, 2);
+    ctx.globalAlpha = 1;
   }
   // Small faction marker on the chest.
   pixel(ctx,14,20,teamColor,s);
   if (action === 'attack') {
-    // Brief, high-contrast slash arc; purely visual and independent of combat resolution.
-    ctx.strokeStyle = '#fff0b0';
-    ctx.lineWidth = 3;
+    // Three-stage slash: wind-up, bright impact arc, then a short fading trail.
+    const slashPhase = frame % 12;
+    const reach = slashPhase < 4 ? 5 : slashPhase < 8 ? 13 : 9;
+    ctx.strokeStyle = slashPhase < 8 ? '#fff0b0' : '#d9c58a';
+    ctx.lineWidth = slashPhase < 8 ? 3 : 2;
     ctx.beginPath();
-    ctx.moveTo(22, 12);
-    ctx.lineTo(31, 4);
-    ctx.lineTo(35, 10);
+    ctx.moveTo(21, 14);
+    ctx.lineTo(25 + reach, 7);
+    ctx.lineTo(27 + reach, 12);
     ctx.stroke();
-    ctx.fillStyle = '#f6d477';
-    ctx.fillRect(30, 2, 3, 3);
+    if (slashPhase >= 4 && slashPhase < 9) {
+      ctx.fillStyle = '#f6d477';
+      ctx.fillRect(29 + reach / 3, 5, 3, 3);
+    }
   }
   // Subtle two-frame glint keeps magical classes readable without changing combat timing.
   if ((role === 'adept' || role === 'mage') && frame % 36 < 18) {
