@@ -246,3 +246,10 @@ This file records implementation progress so routine milestones do not need indi
 
 - The distinct presentation toggle and regression tests are included in successful Pages deployment run `51476612093`.
 - The deployed build passed the complete Vitest suite and TypeScript/Vite production build.
+
+
+## 2026-12-24 — Raised battlefield art pass
+- Reworked terrain tiles into layered plates with darker front/right faces, directional highlights, per-material gradients, and deterministic surface detail for grass, forest, and water.
+- Improved forest canopy layering and water reflections while preserving the existing 12×8 tactical coordinates and movement/collision rules.
+- Refined the battlefield frame and mobile presentation with a deeper warm border, inset highlights, and clearer action-button depth.
+- Validation: source changes committed; GitHub Actions run for the latest commit was not yet visible at the time of this log entry. Do not treat the visual milestone as complete until CI and the live Pages build are verified.
