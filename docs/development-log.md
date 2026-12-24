@@ -1,3 +1,11 @@
+## 2026-12-24 — Real Classic / Modern presentation toggle
+
+- Replaced the label-only mode switch with an actual canvas presentation change.
+- Classic mode applies a restrained warm, lower-saturation, higher-contrast treatment and a period-inspired frame; Modern mode restores the original full-colour rendering.
+- Updated the button to describe the mode it will switch to, rather than ambiguously naming the active mode.
+- This is presentation-only: map state, combat, RNG, unit data, and turn order are unchanged.
+- Validation: source integration inspected. Awaiting GitHub Actions for build/test and deployment confirmation.
+
 ## 2026-12-24 — More expressive character action poses
 
 - Added a two-step boot/leg accent to the walk pose, a small swing lean, and a staged slash trail for attack animations.
