@@ -87,3 +87,66 @@ export function drawUnitSprite(
   pixel(ctx,14,20,teamColor,s);
   ctx.restore();
 }
+
+/** Draw a deterministic, tile-sized pixel-art terrain patch. */
+export function drawTerrainTile(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  kind: 'plain' | 'forest' | 'water'
+) {
+  const unit = 5;
+  const cols = Math.ceil(size / unit);
+  const rows = Math.ceil(size / unit);
+  const hash = (a: number, b: number) => (a * 17 + b * 31 + a * b * 7) % 19;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, size - 1, size - 1);
+  ctx.clip();
+
+  if (kind === 'water') {
+    ctx.fillStyle = '#24566b'; ctx.fillRect(x,y,size,size);
+    for (let gy=0; gy<rows; gy++) for (let gx=0; gx<cols; gx++) {
+      const h=hash(gx,gy);
+      if (h%4===0) {
+        ctx.fillStyle=h%8===0?'#4c9bb0':'#34758a';
+        ctx.fillRect(x+gx*unit+1,y+gy*unit+1,unit*(h%3+1),2);
+      }
+    }
+    ctx.fillStyle='#83c4c7';
+    ctx.fillRect(x+8,y+13,12,2); ctx.fillRect(x+37,y+38,10,2);
+  } else {
+    ctx.fillStyle=kind==='forest'?'#456b42':'#71834a';
+    ctx.fillRect(x,y,size,size);
+    for (let gy=0; gy<rows; gy++) for (let gx=0; gx<cols; gx++) {
+      const h=hash(gx,gy);
+      if (h%3===0) {
+        ctx.fillStyle=kind==='forest'?'#527d49':'#8da65a';
+        ctx.fillRect(x+gx*unit+1,y+gy*unit+1,2,2);
+      } else if (h%7===0) {
+        ctx.fillStyle=kind==='forest'?'#304f39':'#596d3e';
+        ctx.fillRect(x+gx*unit+2,y+gy*unit+2,2,2);
+      }
+    }
+    if (kind==='forest') {
+      // Layered canopy and trunk; keep the tree centred inside its tile.
+      ctx.fillStyle='#263f32'; ctx.fillRect(x+18,y+15,25,27);
+      ctx.fillStyle='#31583a'; ctx.fillRect(x+15,y+12,27,24);
+      ctx.fillStyle='#477b45'; ctx.fillRect(x+20,y+8,20,24);
+      ctx.fillStyle='#6b9a4d'; ctx.fillRect(x+24,y+11,8,7);
+      ctx.fillStyle='#6b4a32'; ctx.fillRect(x+27,y+34,7,13);
+      ctx.fillStyle='#8dbb5d'; ctx.fillRect(x+17,y+22,5,4);
+    } else {
+      // Scattered grass blades and tiny flowers.
+      ctx.fillStyle='#c2b56a';
+      ctx.fillRect(x+10,y+9,2,3); ctx.fillRect(x+47,y+31,2,3);
+      ctx.fillStyle='#d7d58a';
+      ctx.fillRect(x+11,y+8,2,2); ctx.fillRect(x+48,y+30,2,2);
+    }
+  }
+  ctx.strokeStyle=kind==='water'?'#183e55':'#344b35';
+  ctx.lineWidth=1;
+  ctx.strokeRect(x+0.5,y+0.5,size-2,size-2);
+  ctx.restore();
+}
