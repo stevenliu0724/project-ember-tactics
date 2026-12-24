@@ -149,6 +149,13 @@ export function drawUnitSprite(
   ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(16,39,17,5,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=team==='ally'?'#9bc8e655':'#e89b7955';
   ctx.fillRect(7,40,18,1);
+  // A soft cast shadow offset toward the lower-right reinforces the isometric light direction.
+  ctx.fillStyle='#080f1944';ctx.beginPath();ctx.ellipse(19,40,13,3,0,0,Math.PI*2);ctx.fill();
+  if(selected){
+    const glow=ctx.createRadialGradient(16,38,3,16,38,22);
+    glow.addColorStop(0,team==='ally'?'#9bc8e622':'#e89b7922');glow.addColorStop(1,'#00000000');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.ellipse(16,38,22,7,0,0,Math.PI*2);ctx.fill();
+  }
   if(selected){const pulse=.7+(frame%24)/80;ctx.strokeStyle='#fff0ad';ctx.globalAlpha=pulse;ctx.lineWidth=1.25;ctx.setLineDash([3,2]);ctx.beginPath();ctx.ellipse(16,38,16,4,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
   drawBody(ctx,p,role,team,frame,action);drawHead(ctx,p,role,frame);drawEquipment(ctx,p,role,frame,action);
   if(action==='hit'){ctx.globalAlpha=.62;rect(ctx,9,5,15,30,'#fff1cf');}
@@ -328,6 +335,23 @@ export function drawIsometricTerrainTile(ctx:CanvasRenderingContext2D,cx:number,
   ctx.fillStyle='#477a45';ctx.fillRect(cx-10+(frame%64<32?0:1),cy-28,21,20);
   ctx.fillStyle='#82a957';ctx.fillRect(cx-5,cy-25,9,7);ctx.fillStyle='#a0bd69';ctx.fillRect(cx-9,cy-20,3,2);
  }else{
+  // Scatter small authored props on grass tiles. Their deterministic tile hash prevents
+  // the battlefield from looking like a repeated checkerboard while keeping silhouettes clear.
+  const prop=(((tileX*19+tileY*23+tileX*tileY*5)%7)+7)%7;
+  if(prop===0||prop===3){
+   ctx.fillStyle='#24352c88';ctx.beginPath();ctx.ellipse(cx+9,cy+5,12,4,0,0,Math.PI*2);ctx.fill();
+   poly([[cx-1,cy+3],[cx+3,cy-3],[cx+9,cy-4],[cx+13,cy+1],[cx+10,cy+6],[cx+1,cy+6]],'#68756a');
+   poly([[cx-1,cy+3],[cx+3,cy-3],[cx+8,cy-2],[cx+5,cy+4]],'#aeb29a');
+   poly([[cx+8,cy-2],[cx+13,cy+1],[cx+10,cy+6],[cx+5,cy+4]],'#414f49');
+   ctx.fillStyle='#d0c7a2';ctx.fillRect(cx+2,cy-3,4,2);
+   ctx.fillStyle='#8c9b82';ctx.fillRect(cx-7,cy+5,3,2);
+  }else if(prop===1||prop===5){
+   ctx.fillStyle='#344b32';ctx.fillRect(cx-14,cy+5,13,2);ctx.fillStyle='#76904c';ctx.fillRect(cx-12,cy+3,7,2);
+   ctx.fillStyle='#5a4935';ctx.fillRect(cx+8,cy+5,11,2);ctx.fillStyle='#a08a5b';ctx.fillRect(cx+11,cy+4,5,1);
+  }else if(prop===2){
+   ctx.fillStyle='#e6d49a';ctx.fillRect(cx-11,cy+1,2,2);ctx.fillRect(cx-5,cy+5,2,2);ctx.fillRect(cx+14,cy+2,2,2);
+   ctx.fillStyle='#577541';ctx.fillRect(cx-10,cy+3,1,2);ctx.fillRect(cx-4,cy+7,1,2);ctx.fillRect(cx+15,cy+4,1,2);
+  }
   ctx.fillStyle='#c4bd70';ctx.fillRect(cx-20,cy+4,2,5);ctx.fillRect(cx+16,cy-1,2,5);
   if(variant===0){ctx.fillStyle='#405a37';ctx.fillRect(cx+8,cy-6,7,3);ctx.fillStyle='#d8c77d';ctx.fillRect(cx+10,cy-8,3,2);}
   else if(variant===1){ctx.fillStyle='#8d9275';ctx.fillRect(cx-15,cy+2,7,3);ctx.fillStyle='#c4c5a2';ctx.fillRect(cx-13,cy+1,3,2);}
