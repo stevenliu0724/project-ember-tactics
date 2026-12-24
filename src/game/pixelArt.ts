@@ -295,7 +295,7 @@ export function drawFordRuin(ctx:CanvasRenderingContext2D,x:number,y:number,size
 
 /** Draw a raised isometric terrain diamond with shaded front and side faces. */
 export function drawIsometricTerrainTile(ctx:CanvasRenderingContext2D,cx:number,cy:number,halfW:number,halfH:number,kind:'plain'|'forest'|'water',frame=0){
- const tileX=Math.round((cx-360)/30),tileY=Math.round((cy-52)/15);
+ const dx=Math.round((cx-360)/30),dy=Math.round((cy-52)/15),tileX=(dx+dy)/2,tileY=(dy-dx)/2;
  const variant=(tileX*7+tileY*11+tileX*tileY)%4;
  const poly=(points:number[][],fill:string)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill();};
  const top=kind==='water'?'#397b91':kind==='forest'?'#64844a':'#91a65c';
@@ -313,7 +313,6 @@ export function drawIsometricTerrainTile(ctx:CanvasRenderingContext2D,cx:number,
   const hash=(gx*17+gy*31+tileX*13+tileY*19+gx*gy*7+2300)%23;
   const px=cx+gx*3,py=cy+gy*2;
   if(kind==='water'){
-   if(hash%4===0)ctx.fillRect(px,py,5,1,);
    if(hash%4===0){ctx.fillStyle=hash%8===0?'#a8d8d0':'#438ba0';ctx.fillRect(px,py,5,1);}
   }else if(hash%3===0){ctx.fillStyle=kind==='forest'?'#759354':'#a8b96a';ctx.fillRect(px,py,2,2);}
   else if(hash%9===0){ctx.fillStyle='#344e36';ctx.fillRect(px,py,2,2);}
