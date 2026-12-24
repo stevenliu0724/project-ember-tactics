@@ -1,3 +1,11 @@
+## 2026-12-24 — Animated player movement
+
+- Added visual interpolation between a unit's previous and destination tile over 18 animation frames.
+- Logical coordinates still update immediately, so pathfinding, occupancy, combat range, and turn rules remain deterministic; only the rendered position is interpolated.
+- Removed the animation frame counter wrap so short-lived action states cannot become invalid at the wrap boundary.
+- Commit: `fa9be7c`.
+- Validation: source-level integration inspected; automated build and deployment still await a confirmed GitHub Actions run.
+
 ## 2026-12-24 — Action-linked sprite poses
 
 - Added a walk pose with alternating vertical movement and an attack pose with a short slash effect.
