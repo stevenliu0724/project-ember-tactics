@@ -1,3 +1,11 @@
+## 2026-12-24 — Ford landmark and movement feedback
+
+- Added a non-blocking, layered stone monument at the ford with bevelled foundation stones, fractured uprights, a broken lintel, moss, and a subtle animated sigil.
+- Added short-lived dust puffs at movement start and destination to make unit movement feel grounded on the raised board.
+- Confirmed the landmark is drawn beneath units and does not affect occupancy, movement, terrain, or combat.
+- GitHub Actions run `51603510949` passed tests, production build, and GitHub Pages deployment.
+- Art work remains in progress; next focus is refining mobile-scale readability and final scene composition.
+
 ## 2026-12-24 — Ford shoreline detail pass
 
 - Added broken sand/stone edges and sparse reeds to walkable tiles adjacent to water, giving the river crossing a clearer natural boundary.
