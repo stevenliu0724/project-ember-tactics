@@ -72,6 +72,15 @@ function draw(){
   const {x,y}=tile,t=terrain[y][x],p=projectTile(x,y);
   drawIsometricTerrainTile(ctx,p.x,p.y,ISO_HALF_W,ISO_HALF_H,t,visualFrame);
  }
+ // Warm directional light and a restrained edge vignette unify the terrain plates.
+ ctx.save();
+ const sun=ctx.createRadialGradient(canvas.width*.24,canvas.height*.12,8,canvas.width*.24,canvas.height*.12,canvas.width*.82);
+ sun.addColorStop(0,'rgba(255,220,155,.13)');sun.addColorStop(.48,'rgba(238,194,125,.045)');sun.addColorStop(1,'rgba(238,194,125,0)');
+ ctx.fillStyle=sun;ctx.fillRect(0,0,canvas.width,canvas.height);
+ const shade=ctx.createRadialGradient(canvas.width*.5,canvas.height*.46,canvas.width*.2,canvas.width*.5,canvas.height*.46,canvas.width*.78);
+ shade.addColorStop(0,'rgba(9,17,20,0)');shade.addColorStop(1,'rgba(9,17,20,.24)');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.restore();
  if(selected&&selected.team==='ally'&&!selected.moved){for(const tile of tiles)if(isReachableTile(reachable,tile))tileDiamond(tile.x,tile.y,'rgba(246,190,76,.27)');}
  // The ruined ford marker sits on the raised tile surface as a non-blocking landmark.
  const ruin=projectTile(6,1);drawFordRuin(ctx,ruin.x-30,ruin.y-42,60,visualFrame);
