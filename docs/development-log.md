@@ -1,3 +1,13 @@
+## 2026-12-24 — Character and battlefield art pass
+
+- Reworked the five class sprites into a larger 32×40 pixel design with distinct material palettes, class-specific silhouettes, facial details, armour/robe accents, and clearer weapon profiles.
+- Refined idle, walk, attack, hit, and defeat presentation while keeping all rendering isolated from battle rules.
+- Refined grass, forest and water tiles with denser material detail, animated ripples, canopy depth, roots and ground accents.
+- Added a framed battlefield and improved tactical HUD surfaces for better contrast and visual hierarchy.
+- Updated `docs/art-direction.md` to describe the current renderer and remaining production-art work.
+- Source commits: `8b696d6` (character and terrain renderer), `d330f1f` (battlefield frame and HUD styling).
+- Validation: GitHub Actions has not returned a run for these commits; build, tests and Pages deployment are not yet confirmed. The live demo may therefore still show the previous art.
+
 ## 2026-12-24 — Mission objective data model
 
 - Added a typed mission definition for the first scenario, including independently tracked enemy-elimination and squad-survival objectives.
