@@ -1,3 +1,12 @@
+## 2026-12-24 — Expressive character motion and environmental landmarks
+
+- Added a short forward lunge to attack poses and class-specific slash/magic accents so attacks read more clearly at native battlefield scale.
+- Added brief footstep accents to walk poses and small deterministic grassland landmarks (stones, flowers, and vegetation clusters) to reduce empty/repetitive plain tiles.
+- Confirmed GitHub Actions run `51601152023` passed tests, production build, and Pages deployment for the preceding sprite-depth/animation pass.
+- Confirmed GitHub Actions run `51601337308` passed tests, production build, and Pages deployment for the environmental landmark pass.
+- Changes remain presentation-only; the tactical grid and combat rules are unchanged.
+- Remaining art work: larger map landmarks, richer terrain transitions, and further sprite polish before declaring the visual milestone complete.
+
 ## 2026-12-24 — Verified raised-board deployment and sprite depth pass
 
 - Confirmed GitHub Actions run `51600550456` completed successfully: TypeScript/Vite build and GitHub Pages deployment both passed.
