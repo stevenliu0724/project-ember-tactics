@@ -3,10 +3,10 @@
 Hostile sprites are horizontally mirrored so their weapons and faces orient toward the allied formation; this directional treatment is presentation-only and shared by battlefield sprites and unit portraits.
 
 ## Visual identity
-A clean-room fantasy tactical RPG with the warmth and readability of 16-bit console-era pixel art. The battlefield uses a high-angle tactical view; characters use compact, front-facing three-quarter sprites with strong silhouettes and readable class equipment.
+A clean-room fantasy tactical RPG with the warmth and readability of 16-bit console-era pixel art. The battlefield uses an isometric high-angle tactical view with raised diamond terrain plates; characters use compact, front-facing three-quarter sprites with strong silhouettes and readable class equipment.
 
 ## Character sprite specification
-- Current renderer uses a 32 × 40 logical pixel character, rendered directly to the 60 × 60 tile grid.
+- Current renderer uses a 32 × 40 logical pixel character, rendered over 60 × 30 isometric diamond tiles with back-to-front depth ordering.
 - Transparent background, consistent feet baseline, dark outline and controlled highlights.
 - Five distinct material palettes: blue steel (Vanguard), forest leather (Ranger), violet cloth (Adept), rust iron (Raider), and indigo arcana (Mage).
 - Silhouette and equipment remain role-specific; faction colour is restricted to a small chest insignia and selection feedback.
