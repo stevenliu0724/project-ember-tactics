@@ -31,8 +31,15 @@ const units: Unit[] = [
 ];
 let selected: Unit|null=null, enemyPhase=false, modern=true, gameOver=false;
 let visualFrame = 0;
-type BattleParticle = {x:number;y:number;vx:number;vy:number;born:number;life:number;color:string;size:number;kind:'spark'|'ring'|'number';label?:string};
+type BattleParticle = {x:number;y:number;vx:number;vy:number;born:number;life:number;color:string;size:number;kind:'spark'|'ring'|'number'|'dust';label?:string};
 const battleParticles:BattleParticle[]=[];
+function dustAt(x:number,y:number){
+ const cx=x*size+30,cy=y*size+49;
+ for(let i=0;i<7;i++){
+  const angle=(Math.PI*2*i/7)+(visualFrame%5)*.12,speed=.45+(i%3)*.22;
+  battleParticles.push({x:cx+(i%3-1)*3,y:cy,vx:Math.cos(angle)*speed,vy:-.35-(i%2)*.2,born:visualFrame,life:15+(i%4)*3,color:i%2?'#c7b18a':'#e0ca9b',size:2+(i%2),kind:'dust'});
+ }
+}
 function burstAt(x:number,y:number,color:string,critical=false,damage?:number){
  const cx=x*size+30,cy=y*size+25;
  battleParticles.push({x:cx,y:cy,vx:0,vy:0,born:visualFrame,life:critical?30:20,color,size:critical?15:10,kind:'ring'});
@@ -110,6 +117,7 @@ function draw(){
   ctx.save();ctx.globalAlpha=1-progress;ctx.fillStyle=p.color;ctx.strokeStyle=p.color;
   if(p.kind==='ring'){ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(px,py,p.size*(.35+progress),0,Math.PI*2);ctx.stroke();}
   else if(p.kind==='spark'){ctx.fillRect(px-p.size/2,py-p.size/2,p.size,p.size);}
+  else if(p.kind==='dust'){ctx.beginPath();ctx.ellipse(px,py,p.size*1.2,p.size*.65,0,0,Math.PI*2);ctx.fill();}
   else{ctx.font=`900 ${p.size}px ui-sans-serif,system-ui`;ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#18202b';ctx.strokeText(p.label??'',px,py);ctx.fillStyle=p.color;ctx.fillText(p.label??'',px,py);}
   ctx.restore();
  }
@@ -194,7 +202,7 @@ canvas.addEventListener('click',e=>{
  const reachable=movementRange(selected);
  const occupied=units.filter(u=>u.hp>0&&u!==selected).map(u=>({x:u.x,y:u.y}));
  if(!isValidMovementDestination(selected,{x,y},reachable,occupied))return;
- hoveredTile=null;selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
+ hoveredTile=null;dustAt(selected.x,selected.y);dustAt(x,y);selected.visualMoveFromX=selected.x;selected.visualMoveFromY=selected.y;selected.visualMoveStart=visualFrame;selected.visualMoveEnd=visualFrame+18;selected.x=x;selected.y=y;selected.moved=true;selected.visualAction='walk';selected.visualActionUntil=visualFrame+18;say(`${selected.name} moves to (${x+1}, ${y+1}).`);updatePanel();draw();
 });
 const SAVE_KEY = 'ember-tactics-battle-v1';
 function saveBattle(){
