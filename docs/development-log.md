@@ -1,3 +1,11 @@
+## 2026-12-24 — Damage-linked hit reaction wiring
+
+- Connected positive-damage strike results to the existing short hit-flash sprite pose.
+- Misses and zero-damage hits do not trigger the reaction; lethal strikes transition to the defeat pose.
+- This is presentation-only and does not alter combat resolution, RNG order, HP, or turn sequencing.
+- Commit: `cc810539261a0972eeb6f28cdf702db661290841`.
+- Validation: source change committed. GitHub Actions status is being checked; no local build/test result is claimed.
+
 ## 2026-12-24 — Defeat visual state
 
 - Added a short, translucent defeat pose and ground marker so defeated units remain visible briefly instead of disappearing on the exact damage frame.
