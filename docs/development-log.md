@@ -1,3 +1,10 @@
+## 2026-12-25 — Battlefield lighting pass verified
+
+- Confirmed GitHub Actions run `51683202129` passed for commit `c3d670fa`: the full test suite, production build, Pages artifact upload, and GitHub Pages deployment all completed successfully.
+- The directional warm lighting and edge vignette are now included in the verified live build.
+- The preceding atmosphere pass also passed in run `51681632873`.
+- The art milestone remains open: the current renderer is still procedural pixel art. Next work is focused on richer terrain transitions and more expressive authored character frames; do not call the art overhaul complete based on lighting alone.
+
 ## 2026-12-25 — Battlefield lighting and depth pass
 
 - Added a soft upper-left warm light wash and restrained edge vignette after terrain rendering to unify the raised isometric tiles and improve scene depth.
